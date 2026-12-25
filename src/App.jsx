@@ -2,7 +2,7 @@ export default function App() {
   return (
     <main>
       <h1>
-        Карьерке{' '}
+        Карьере{' '}
         <span className="age">
           30 <span className="years">лет</span>
         </span>
