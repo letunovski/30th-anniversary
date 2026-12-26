@@ -69,8 +69,7 @@ jobs:
           server: ${{ vars.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          security: strict
+          protocol: ftp
           local-dir: ./dist/
           server-dir: ${{ env.SITE_ROOT }}${{ env.SUBDIR }}
           exclude: |
@@ -100,9 +99,6 @@ jobs:
           : "${FTP_SERVER:?}" "${FTP_USERNAME:?}" "${LFTP_PASSWORD:?}"
           lftp --env-password --user "$FTP_USERNAME" -e "
             set cmd:fail-exit yes
-            set ftp:ssl-force yes
-            set ftp:ssl-protect-data yes
-            set ssl:verify-certificate yes
             rm -rf ${SITE_ROOT:?}${SUBDIR}
             bye
           " "ftp://$FTP_SERVER"
