@@ -102,3 +102,17 @@ jobs:
             rm -rf ${SITE_ROOT:?}${SUBDIR}
             bye
           " "ftp://$FTP_SERVER"
+
+  comment:
+    needs: deploy
+    if: github.event_name == 'pull_request' && needs.deploy.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comment staging link
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.number }}
+        run: gh pr comment "$PR" --body "staging: https://karjera30.ru/${SUBDIR}"
