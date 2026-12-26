@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, closed]
+
+permissions: {}
+
+concurrency:
+  group: site-${{ github.event.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/main' }}
+
+env:
+  SITE_ROOT: /domains/karjera30.ru/public_html/
+  SUBDIR: ${{ github.event_name == 'pull_request' && format('staging/pr-{0}/', github.event.number) || '' }}
+
+jobs:
+  check:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: dist/
+          if-no-files-found: error
+          retention-days: 5
+
+  deploy:
+    needs: check
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+       vars.PRODUCTION_ENABLED == 'true') ||
+      (github.event_name == 'pull_request' && github.event.action != 'closed' &&
+       !github.event.pull_request.draft &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.actor != 'dependabot[bot]' && vars.STAGING_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: ${{ github.event_name == 'push' && 'production' || 'staging' }}
+      url: https://karjera30.ru/${{ env.SUBDIR }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: dist/
+      - name: Publish checked build via FTPS
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ vars.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp
+          local-dir: ./dist/
+          server-dir: ${{ env.SITE_ROOT }}${{ env.SUBDIR }}
+          exclude: |
+            staging
+            staging/**
+            **/.git*
+            **/.git*/**
+
+  cleanup:
+    if: >-
+      github.event_name == 'pull_request' && github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]' && vars.STAGING_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: staging
+    steps:
+      - run: sudo apt-get update -qq && sudo apt-get install -y lftp
+      - name: Remove only this preview
+        env:
+          FTP_SERVER: ${{ vars.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [[ "$SUBDIR" =~ ^staging/pr-[1-9][0-9]*/$ ]]
+          : "${FTP_SERVER:?}" "${FTP_USERNAME:?}" "${LFTP_PASSWORD:?}"
+          lftp --env-password --user "$FTP_USERNAME" -e "
+            set cmd:fail-exit yes
+            rm -rf ${SITE_ROOT:?}${SUBDIR}
+            bye
+          " "ftp://$FTP_SERVER"
+
+  comment:
+    needs: deploy
+    if: github.event_name == 'pull_request' && needs.deploy.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comment staging link
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.number }}
+        run: gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "staging -> https://karjera30.ru/${SUBDIR}"
