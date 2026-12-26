@@ -115,4 +115,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR: ${{ github.event.number }}
-        run: gh pr comment "$PR" --body "staging -> https://karjera30.ru/${SUBDIR}"
+        run: gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "staging -> https://karjera30.ru/${SUBDIR}"
