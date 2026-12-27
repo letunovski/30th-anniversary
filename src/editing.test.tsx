@@ -36,9 +36,8 @@ describe('wording', () => {
       [...book.querySelectorAll(`[${name}]`)].map((element) => element.getAttribute(name)!),
     )
     const found = [...textOf(book), ...names].map((text) => text.trim())
-    // locale.document is not here: index.html shows it, see build.test.ts
     const entries = leaves([locale.shared, locale.pages])
-    expect(entries).toEqual([...new Set(entries)]) // all different, so that none can hide behind another
+    expect(entries).toEqual([...new Set(entries)])
     expect([...new Set(found)].sort()).toEqual(entries.sort())
   })
 
@@ -199,14 +198,14 @@ describe('a page inserted between two others', () => {
 
   test('must have the text its layout needs, or the type check fails (npm run typecheck)', () => {
     expectTypeOf(longerLocale.pages.inserted).toEqualTypeOf<LayoutText['origin']>()
-    expectTypeOf(locale).not.toExtend<Locale<typeof longer>>() // it lacks the text of the inserted page
+    expectTypeOf(locale).not.toExtend<Locale<typeof longer>>()
   })
 
   test('leaves the text of all other pages alone', () => {
     const chapters = (book: HTMLElement) =>
       [...book.querySelectorAll('.chapter')]
         .filter((page) => page.id !== 'inserted-page' && page.id !== cover.id)
-        .map((page) => outlineOf(page).slice(0, -2)) // without the link to the next page
+        .map((page) => outlineOf(page).slice(0, -2))
     const after = chapters(openBook('', props))
     cleanup()
     expect(after).toEqual(chapters(openBook()))
@@ -264,7 +263,7 @@ test.each(pages.slice(1))('the page #$id can go, together with its text', ({ id,
   expect(followLinks()).toEqual(left.map((page) => page.id))
   cleanup()
   openBook(`#${id}`, { pages: shorter, locale: shorterLocale })
-  expect(openPage().id).toBe(cover.id) // its old address leads to the cover
+  expect(openPage().id).toBe(cover.id)
   expect(location.hash).toBe(`#${id}`)
 })
 

@@ -45,7 +45,6 @@ describe.each([
 
   test('media frames have a least height and grow with a long text', () => {
     const styles = showBook(width, height)
-    // Anything else keeps a frame with an aspect-ratio from growing.
     for (const { minHeight, maxHeight, overflow } of styles('.placeholder')) {
       expect([minHeight, maxHeight, overflow]).toEqual(['auto', 'none', 'visible'])
     }
@@ -67,7 +66,7 @@ describe.each([
     const stiff = (selector: string) =>
       styles(selector).map((style) => style.gridTemplateColumns.replace(/minmax\(0px, [\d.]+fr\)|fit-content\(\d+%\)/g, ''))
     for (const [list, item] of growing) {
-      if (!stiff(list).some((columns) => /fr|content/.test(columns))) continue // a single column on this device
+      if (!stiff(list).some((columns) => /fr|content/.test(columns))) continue
       for (const { maxWidth } of styles(`${list} ${item}`)) expect(maxWidth, list).toMatch(/px$/)
     }
     const others = [...growing.keys()].map((list) => `:not(${list})`).join('')
@@ -81,7 +80,7 @@ describe.each([
     expect(contents.gridTemplateColumns).toMatch(/^fit-content\(50%\) minmax\(0px, 1fr\) /)
     for (const { gridTemplateColumns } of styles('.contents-index button')) expect(gridTemplateColumns).toBe('subgrid')
     for (const { height } of styles('.bookmark')) expect(height).toBe('auto')
-    for (const { height } of styles('.bookmark .tab-text')) expect(height).toBe('0px') // hidden on a closed bookmark
+    for (const { height } of styles('.bookmark .tab-text')) expect(height).toBe('0px')
   })
 
   test('one finger can scroll a page and two can zoom it', () => {
@@ -103,7 +102,7 @@ test('the page without JavaScript scrolls, the reader does not', () => {
   const scrolls = () => [page.documentElement, page.body].map((element) => frame.contentWindow!.getComputedStyle(element).overflowY)
   page.body.innerHTML = '<noscript></noscript><div id="root"><main class="book"></main></div>'
   expect(scrolls()).not.toContain('visible')
-  page.body.innerHTML = '<div class="fallback"><p>Text</p></div><div id="root"></div>' // as without JavaScript, which is on here
+  page.body.innerHTML = '<div class="fallback"><p>Text</p></div><div id="root"></div>'
   expect(scrolls()).toEqual(['visible', 'visible'])
 })
 

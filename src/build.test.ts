@@ -25,10 +25,8 @@ interface Book {
   pages: Row[]
   locale: typeof fixture.locale
 }
-
-// Each build gets its own directory and SUBDIR.
 async function buildCopy(edit: (folder: string) => unknown, SUBDIR?: string) {
-  const folder = await mkdtemp(join(root, '.build-test-')) // in here the copy finds node_modules
+  const folder = await mkdtemp(join(root, '.build-test-'))
   try {
     const parts = ['index.html', 'package.json', 'public', 'src', 'vite.config.ts']
     for (const part of [...parts, 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json']) {
@@ -108,8 +106,8 @@ function expectDocument(html: string, copy: Locale['document'], ogLocale: string
     ['p', copy.summary],
     ['p', copy.enableJS],
   ])
-  expect(page.querySelectorAll('noscript .fallback > *')).toHaveLength(3) // .fallback: book.css lets these texts scroll
-  expect(page.querySelectorAll('body > *')).toHaveLength(2) // noscript and the root: no text has broken out of its place
+  expect(page.querySelectorAll('noscript .fallback > *')).toHaveLength(3)
+  expect(page.querySelectorAll('body > *')).toHaveLength(2)
 }
 
 function start(html: string, script: string) {
@@ -143,7 +141,7 @@ describe('the built app', { concurrent: true, timeout: 120_000 }, () => {
     const page = start(html, script)
     await vi.waitFor(() => expect(page.querySelectorAll('.chapter')).toHaveLength(pages.length))
     expect(page.querySelector('.chapter:not([inert])')!.id).toBe(pages[0].id)
-    expect(page.querySelector('.fallback')).toBeNull() // only for readers without JavaScript
+    expect(page.querySelector('.fallback')).toBeNull()
   })
 
   test('special characters in the texts of the document arrive as they are and break nothing', async () => {
@@ -172,7 +170,7 @@ describe('the public address', () => {
   test('it can be replaced everywhere, and the page then has the new one in all its places', () => {
     expect(() => checkAddress(move(template), move(robots), move(sitemap))).not.toThrow()
     const html = fillDocument(move(template), ru.document)
-    expect(html.split(other)).toHaveLength(4) // canonical link, og:url, JSON-LD
+    expect(html.split(other)).toHaveLength(4)
     expect(html).not.toContain(address)
   })
 

@@ -1,15 +1,14 @@
 import type { LayoutProps } from '../chapters'
 import { Heading } from '../components/Heading'
-import { Placeholder } from '../components/Placeholder'
+import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterEndline } from '../components/ChapterEndline'
+import { MediaFigure } from '../components/MediaFigure'
 
 export function Today({ text, contentsButton, continueButton, nextLink }: LayoutProps<'today'>) {
   return (
     <>
       <section className="spread opening today-opening">
-        <header className="folio">
-          <span>{text.label}</span>
-          {contentsButton}
-        </header>
+        <ChapterHeader label={text.label}>{contentsButton}</ChapterHeader>
         <div className="today-grid">
           <div className="today-copy">
             <Heading>{text.heading}</Heading>
@@ -23,14 +22,9 @@ export function Today({ text, contentsButton, continueButton, nextLink }: Layout
               ))}
             </dl>
           </div>
-          <figure className="media">
-            <Placeholder className="portrait">{text.media.placeholder}</Placeholder>
-            <figcaption>{text.media.caption}</figcaption>
-          </figure>
+          <MediaFigure className="portrait" media={text.media} />
         </div>
-        <div className="endline">
-          {continueButton}
-        </div>
+        <ChapterEndline>{continueButton}</ChapterEndline>
       </section>
       <section className="spread today-reading">
         <Heading as="h2">{text.reading.heading}</Heading>

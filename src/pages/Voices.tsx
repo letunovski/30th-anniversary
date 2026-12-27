@@ -1,21 +1,17 @@
 import type { LayoutProps } from '../chapters'
 import { Heading } from '../components/Heading'
-import { Placeholder } from '../components/Placeholder'
+import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterEndline } from '../components/ChapterEndline'
+import { MediaFigure } from '../components/MediaFigure'
 
 export function Voices({ text, contentsButton, continueButton, nextLink }: LayoutProps<'voices'>) {
   return (
     <>
       <section className="spread opening journal-opening">
-        <header className="folio">
-          <span>{text.label}</span>
-          {contentsButton}
-        </header>
+        <ChapterHeader label={text.label}>{contentsButton}</ChapterHeader>
         <Heading>{text.heading}</Heading>
         <div className="journal-grid">
-          <figure className="media">
-            <Placeholder className="journal-media">{text.media.placeholder}</Placeholder>
-            <figcaption>{text.media.caption}</figcaption>
-          </figure>
+          <MediaFigure className="journal-media" media={text.media} />
           <div className="journal-copy">
             <Heading as="h2">{text.subheading}</Heading>
             <p>{text.introduction}</p>
@@ -25,9 +21,7 @@ export function Voices({ text, contentsButton, continueButton, nextLink }: Layou
             </div>
           </div>
         </div>
-        <div className="endline">
-          {continueButton}
-        </div>
+        <ChapterEndline>{continueButton}</ChapterEndline>
       </section>
       <section className="spread journal-reading">
         <Heading as="h2">{text.reading.heading}</Heading>

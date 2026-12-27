@@ -1,39 +1,29 @@
 import type { LayoutProps } from '../chapters'
 import { Heading } from '../components/Heading'
-import { Placeholder } from '../components/Placeholder'
+import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterEndline } from '../components/ChapterEndline'
+import { MediaFigure } from '../components/MediaFigure'
+import { Paragraphs } from '../components/Paragraphs'
 
 export function Campus({ text, contentsButton, continueButton, nextLink }: LayoutProps<'campus'>) {
   return (
     <>
       <section className="spread opening campus-opening">
-        <header className="folio">
-          <span>{text.label}</span>
-          {contentsButton}
-        </header>
+        <ChapterHeader label={text.label}>{contentsButton}</ChapterHeader>
         <div className="campus-title">
           <Heading>{text.heading}</Heading>
           <p>{text.introduction}</p>
         </div>
-        <figure className="media">
-          <Placeholder className="panorama">{text.media.placeholder}</Placeholder>
-          <figcaption>{text.media.caption}</figcaption>
-        </figure>
-        <div className="endline">
-          {continueButton}
-        </div>
+        <MediaFigure className="panorama" media={text.media} />
+        <ChapterEndline>{continueButton}</ChapterEndline>
       </section>
       <section className="spread campus-reading">
         <Heading as="h2">{text.reading.heading}</Heading>
         <div className="campus-columns">
           <div>
-            {text.reading.body.map((paragraph, i) => (
-              <p key={i}>{paragraph}</p>
-            ))}
+            <Paragraphs body={text.reading.body} />
           </div>
-          <figure className="media">
-            <Placeholder className="landscape">{text.reading.media.placeholder}</Placeholder>
-            <figcaption>{text.reading.media.caption}</figcaption>
-          </figure>
+          <MediaFigure className="landscape" media={text.reading.media} />
         </div>
         {nextLink}
       </section>
