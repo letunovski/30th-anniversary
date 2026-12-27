@@ -1,43 +1,39 @@
-import { ru } from '../locales/ru'
-import { chapters } from '../chapters'
+import type { LayoutProps } from '../chapters'
+import { Heading } from '../components/Heading'
 
-const copy = ru.cover
-
-export function Cover() {
+export function Cover({ text, chapters, shared }: LayoutProps<'cover'>) {
   return (
     <>
       <section className="spread opening cover-opening">
-        <div className="cover-date">{copy.dates}</div>
+        <div className="cover-date">{text.date}</div>
         <div className="cover-content">
-          <h1>
-            {copy.titleStart}<br />{copy.titleEnd}
-          </h1>
+          <Heading>{text.heading}</Heading>
           <div className="cover-meta">
-            <p>{copy.edition}</p>
-            <button className="open-book" data-go="origin" type="button" aria-label={ru.open}>
-              <span>{ru.open}</span>
-              <span aria-hidden="true">→</span>
+            <p>{text.subtitle}</p>
+            <button className="open-book" data-go={chapters[0]?.id} type="button" aria-label={text.openBook}>
+              <span>{text.openBook}</span>
+              <span aria-hidden="true">{shared.forward}</span>
             </button>
           </div>
         </div>
         <div className="cover-bottom">
-          <span>{ru.chapters.cover.label}</span>
-          <button className="scroll-more" type="button" aria-label={ru.scrollContents}>
-            ↓
+          <span>{text.label}</span>
+          <button className="scroll-more" type="button" aria-label={text.jumpToContents}>
+            {shared.down}
           </button>
         </div>
       </section>
       <section className="spread cover-contents">
         <div className="contents-left">
-          <h2>{ru.contents}</h2>
-          <p>{copy.intro}</p>
+          <Heading as="h2">{text.contents.heading}</Heading>
+          <p>{text.contents.introduction}</p>
         </div>
-        <nav className="contents-index" aria-label={ru.contentsIndex}>
-          {chapters.slice(1).map((b) => (
-            <button key={b.id} type="button" data-go={b.id}>
-              <span>{b.label}</span>
-              <span>{b.text}</span>
-              <span aria-hidden="true">→</span>
+        <nav className="contents-index" aria-label={text.contents.label}>
+          {chapters.map((chapter) => (
+            <button key={chapter.id} type="button" data-go={chapter.id}>
+              <span>{chapter.text.label}</span>
+              <span>{chapter.text.bookmark.long}</span>
+              <span aria-hidden="true">{shared.forward}</span>
             </button>
           ))}
         </nav>

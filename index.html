@@ -1,33 +1,35 @@
 <!doctype html>
-<html lang="ru">
+<html lang="%LANGUAGE%">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>30 лет школе «Карьера» — юбилейная книга 1997–2027</title>
-    <meta name="description" content="История школы «Карьера» с 1997 года в интерактивной книге к 30-летию. Листайте главы о школьной жизни, событиях разных лет и планах на будущее." />
+    <title>%TITLE%</title>
+    <meta name="description" content="%DESCRIPTION%" />
     <link rel="canonical" href="https://karjera30.ru/" />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="ru_RU" />
-    <meta property="og:url" content="https://karjera30.ru/" />
-    <meta property="og:title" content="30 лет школе «Карьера» — юбилейная книга 1997–2027" />
-    <meta property="og:description" content="История школы «Карьера» с 1997 года в интерактивной книге к 30-летию. Листайте главы о школьной жизни, событиях разных лет и планах на будущее." />
+    <meta property="og:locale" content="%OG_LOCALE%" />
+    <meta property="og:url" content="%ADDRESS%" />
+    <meta property="og:title" content="%TITLE%" />
+    <meta property="og:description" content="%DESCRIPTION%" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebPage",
-        "url": "https://karjera30.ru/",
-        "name": "30 лет школе «Карьера» — юбилейная книга 1997–2027",
-        "inLanguage": "ru",
-        "about": { "@type": "School", "name": "Карьера" }
+        "url": %JSON_ADDRESS%,
+        "name": %JSON_TITLE%,
+        "inLanguage": %JSON_LANGUAGE%,
+        "about": { "@type": "School", "name": %JSON_SCHOOL% }
       }
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
     <noscript>
-      <h1>30 лет школе «Карьера»</h1>
-      <p>Юбилейная книга рассказывает об истории школы с 1997 по 2027 год.</p>
-      <p>Чтобы листать главы, включите JavaScript.</p>
+      <div class="fallback">
+        <h1>%FALLBACKHEADING%</h1>
+        <p>%SUMMARY%</p>
+        <p>%ENABLEJS%</p>
+      </div>
     </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

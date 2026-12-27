@@ -1,59 +1,48 @@
-import { ru } from '../locales/ru'
+import type { LayoutProps } from '../chapters'
+import { Heading } from '../components/Heading'
 import { Placeholder } from '../components/Placeholder'
 
-const copy = ru.today
-
-export function Today() {
+export function Today({ text, contentsButton, continueButton, nextLink }: LayoutProps<'today'>) {
   return (
     <>
       <section className="spread opening today-opening">
         <header className="folio">
-          <span>{ru.chapters.today.label}</span>
-          <button type="button" data-go="cover">{ru.contents}</button>
+          <span>{text.label}</span>
+          {contentsButton}
         </header>
         <div className="today-grid">
           <div className="today-copy">
-            <h1>{copy.heading}</h1>
-            <p>{copy.intro}</p>
+            <Heading>{text.heading}</Heading>
+            <p>{text.introduction}</p>
             <dl>
-              <div>
-                <dt>{copy.metric}</dt>
-                <dd>{copy.value}</dd>
-              </div>
-              <div>
-                <dt>{copy.metric}</dt>
-                <dd>{copy.value}</dd>
-              </div>
+              {text.metrics.map((metric, i) => (
+                <div key={i}>
+                  <dt>{metric.name}</dt>
+                  <dd>{metric.value}</dd>
+                </div>
+              ))}
             </dl>
           </div>
           <figure className="media">
-            <Placeholder className="portrait">{copy.media}</Placeholder>
-            <figcaption>{copy.caption}</figcaption>
+            <Placeholder className="portrait">{text.media.placeholder}</Placeholder>
+            <figcaption>{text.media.caption}</figcaption>
           </figure>
         </div>
         <div className="endline">
-          <button className="scroll-more" type="button" aria-label={ru.more}>↓</button>
+          {continueButton}
         </div>
       </section>
       <section className="spread today-reading">
-        <h2>{copy.section}</h2>
+        <Heading as="h2">{text.reading.heading}</Heading>
         <div className="today-list">
-          <div>
-            <h3>{copy.person}</h3>
-            <p>{copy.story}</p>
-          </div>
-          <div>
-            <h3>{copy.person}</h3>
-            <p>{copy.story}</p>
-          </div>
-          <div>
-            <h3>{copy.person}</h3>
-            <p>{copy.story}</p>
-          </div>
+          {text.reading.people.map((person, i) => (
+            <div key={i}>
+              <Heading as="h3">{person.name}</Heading>
+              <p>{person.story}</p>
+            </div>
+          ))}
         </div>
-        <button type="button" className="chapter-link" data-go="future">
-          {ru.chapters.future.label} <span>→</span>
-        </button>
+        {nextLink}
       </section>
     </>
   )

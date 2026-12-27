@@ -1,36 +1,35 @@
-import { ru } from '../locales/ru'
+import type { LayoutProps } from '../chapters'
+import { Heading } from '../components/Heading'
 
-const copy = ru.future
-
-export function Future() {
+export function Future({ text, contentsButton, continueButton, nextLink }: LayoutProps<'future'>) {
   return (
     <>
       <section className="spread opening future-opening">
         <header className="folio">
-          <span>{ru.chapters.future.label}</span>
-          <button type="button" data-go="cover">{ru.contents}</button>
+          <span>{text.label}</span>
+          {contentsButton}
         </header>
         <div className="future-center">
-          <h1>{copy.heading}</h1>
-          <p>{copy.intro}</p>
+          <Heading>{text.heading}</Heading>
+          <p>{text.introduction}</p>
           <div className="future-quote">
-            <p>{copy.quote}</p>
-            <span>{copy.author}</span>
+            <p>{text.quote.text}</p>
+            <span>{text.quote.attribution}</span>
           </div>
         </div>
         <div className="endline">
-          <button className="scroll-more" type="button" aria-label={ru.more}>↓</button>
+          {continueButton}
         </div>
       </section>
       <section className="spread future-reading">
-        <h2>{copy.section}</h2>
+        <Heading as="h2">{text.reading.heading}</Heading>
         <div>
-          <p>{copy.body}</p>
-          <p>{copy.caption}</p>
+          {text.reading.body.map((paragraph, i) => (
+            <p key={i}>{paragraph}</p>
+          ))}
+          <p>{text.reading.caption}</p>
         </div>
-        <button type="button" className="chapter-link" data-go="cover">
-          {ru.chapters.cover.label} <span>←</span>
-        </button>
+        {nextLink}
       </section>
     </>
   )

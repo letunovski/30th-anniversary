@@ -1,43 +1,41 @@
-import { ru } from '../locales/ru'
+import type { LayoutProps } from '../chapters'
+import { Heading } from '../components/Heading'
 import { Placeholder } from '../components/Placeholder'
 
-const copy = ru.campus
-
-export function Campus() {
+export function Campus({ text, contentsButton, continueButton, nextLink }: LayoutProps<'campus'>) {
   return (
     <>
       <section className="spread opening campus-opening">
         <header className="folio">
-          <span>{ru.chapters.campus.label}</span>
-          <button type="button" data-go="cover">{ru.contents}</button>
+          <span>{text.label}</span>
+          {contentsButton}
         </header>
         <div className="campus-title">
-          <h1>{copy.heading}</h1>
-          <p>{copy.text}</p>
+          <Heading>{text.heading}</Heading>
+          <p>{text.introduction}</p>
         </div>
         <figure className="media">
-          <Placeholder className="panorama">{copy.media}</Placeholder>
-          <figcaption>{copy.caption}</figcaption>
+          <Placeholder className="panorama">{text.media.placeholder}</Placeholder>
+          <figcaption>{text.media.caption}</figcaption>
         </figure>
         <div className="endline">
-          <button className="scroll-more" type="button" aria-label={ru.more}>↓</button>
+          {continueButton}
         </div>
       </section>
       <section className="spread campus-reading">
-        <h2>{copy.section}</h2>
+        <Heading as="h2">{text.reading.heading}</Heading>
         <div className="campus-columns">
           <div>
-            <p>{copy.body}</p>
-            <p>{copy.extra}</p>
+            {text.reading.body.map((paragraph, i) => (
+              <p key={i}>{paragraph}</p>
+            ))}
           </div>
           <figure className="media">
-            <Placeholder className="landscape">{copy.media}</Placeholder>
-            <figcaption>{copy.caption}</figcaption>
+            <Placeholder className="landscape">{text.reading.media.placeholder}</Placeholder>
+            <figcaption>{text.reading.media.caption}</figcaption>
           </figure>
         </div>
-        <button type="button" className="chapter-link" data-go="today">
-          {ru.chapters.today.label} <span>→</span>
-        </button>
+        {nextLink}
       </section>
     </>
   )

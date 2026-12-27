@@ -1,56 +1,48 @@
-import { ru } from '../locales/ru'
+import type { LayoutProps } from '../chapters'
+import { Heading } from '../components/Heading'
 import { Placeholder } from '../components/Placeholder'
 
-const copy = ru.voices
-
-export function Voices() {
+export function Voices({ text, contentsButton, continueButton, nextLink }: LayoutProps<'voices'>) {
   return (
     <>
       <section className="spread opening journal-opening">
         <header className="folio">
-          <span>{ru.chapters.voices.label}</span>
-          <button type="button" data-go="cover">{ru.contents}</button>
+          <span>{text.label}</span>
+          {contentsButton}
         </header>
-        <h1>{copy.heading}</h1>
+        <Heading>{text.heading}</Heading>
         <div className="journal-grid">
           <figure className="media">
-            <Placeholder className="journal-media">{copy.media}</Placeholder>
-            <figcaption>{copy.caption}</figcaption>
+            <Placeholder className="journal-media">{text.media.placeholder}</Placeholder>
+            <figcaption>{text.media.caption}</figcaption>
           </figure>
           <div className="journal-copy">
-            <h2>{copy.subtitle}</h2>
-            <p>{copy.intro}</p>
+            <Heading as="h2">{text.subheading}</Heading>
+            <p>{text.introduction}</p>
             <div className="journal-note">
-              <p>{copy.body}</p>
-              <span>{copy.author}</span>
+              <p>{text.note.text}</p>
+              <span>{text.note.attribution}</span>
             </div>
           </div>
         </div>
         <div className="endline">
-          <button className="scroll-more" type="button" aria-label={ru.more}>↓</button>
+          {continueButton}
         </div>
       </section>
       <section className="spread journal-reading">
-        <h2>{copy.section}</h2>
+        <Heading as="h2">{text.reading.heading}</Heading>
         <div className="journal-list">
-          <div>
-            <time>{copy.year2019}</time>
-            <div>
-              <h3>{copy.material}</h3>
-              <p>{copy.summary}</p>
+          {text.reading.articles.map((article, i) => (
+            <div key={i}>
+              <time>{article.date}</time>
+              <div>
+                <Heading as="h3">{article.name}</Heading>
+                <p>{article.abstract}</p>
+              </div>
             </div>
-          </div>
-          <div>
-            <time>{copy.year2020}</time>
-            <div>
-              <h3>{copy.material}</h3>
-              <p>{copy.summary}</p>
-            </div>
-          </div>
+          ))}
         </div>
-        <button type="button" className="chapter-link" data-go="campus">
-          {ru.chapters.campus.label} <span>→</span>
-        </button>
+        {nextLink}
       </section>
     </>
   )
