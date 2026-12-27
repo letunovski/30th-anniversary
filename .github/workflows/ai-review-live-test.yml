@@ -28,4 +28,32 @@ jobs:
           REVIEW_MODEL: ${{ vars.AI_REVIEW_MODEL || 'deepseek-v4.1-flash' }}
         run: |
           python3 -c 'import json, os; print(json.dumps({"number":39,"pull_request":{"head":{"sha":os.environ["GITHUB_SHA"]}}}))' > "$RUNNER_TEMP/ai-review-event.json"
-          GITHUB_EVENT_PATH="$RUNNER_TEMP/ai-review-event.json" python3 .github/scripts/ai_review.py
+          GITHUB_EVENT_PATH="$RUNNER_TEMP/ai-review-event.json" PYTHONPATH=.github/scripts python3 - <<'PY'
+          import json, os, urllib.error
+          import ai_review
+          if not os.environ.get('OPENCODE_API_KEY'):
+              raise SystemExit('Missing environment secret OPENCODE_API_KEY')
+          print('OpenCode secret present', flush=True)
+          request = ai_review.request_json
+          def traced(url, token, **kwargs):
+              category = 'OpenCode' if url == ai_review.GO_URL else 'GitHub'
+              print(category + ' request', flush=True)
+              try:
+                  result = request(url, token, **kwargs)
+              except urllib.error.HTTPError as error:
+                  raise SystemExit(f'{category} HTTP {error.code}') from None
+              if category == 'OpenCode':
+                  choice = result.get('choices', [{}])[0]
+                  print('OpenCode response received; finish reason: ' + str(choice.get('finish_reason')), flush=True)
+              return result
+          ai_review.request_json = traced
+          try:
+              ai_review.run()
+          except json.JSONDecodeError:
+              raise SystemExit('Invalid JSON response') from None
+          except ValueError as error:
+              safe = ('Некорректное число замечаний', 'Замечание не относится к изменённой строке', 'Некорректный текст замечания', 'Повторяющееся замечание', 'Неполный ответ модели', 'Некорректный заголовок diff', 'Получен неполный список файлов', 'Слишком много предыдущих ревью')
+              raise SystemExit(str(error) if str(error) in safe else 'Other ValueError') from None
+          except (KeyError, TypeError, IndexError, OSError) as error:
+              raise SystemExit(type(error).__name__) from None
+          PY
