@@ -45,7 +45,7 @@ function Cover() {
         <div className="cover-date">1997 — 2027</div>
         <div className="cover-content">
           <h1>
-            [Название <br /> школы]
+            [КАРЬЕРОЧКА <br /> РОДНЕНЬКАЯ]
           </h1>
           <div className="cover-meta">
             <p>[Заголовок юбилейного издания]</p>
