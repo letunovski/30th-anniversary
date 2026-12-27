@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://karjera30.ru/sitemap.xml
