@@ -148,7 +148,10 @@ def run():
     else:
         model = os.environ.get('REVIEW_MODEL', 'deepseek-v4.1-flash')
         payload = {'model': model, 'messages': [{'role': 'system', 'content': PROMPT},
-                   {'role': 'user', 'content': data}], 'max_tokens': 4000}
+                   {'role': 'user', 'content': data}], 'max_tokens': 8192}
+        if model.startswith('deepseek-'):
+            payload['reasoning_effort'] = 'low'
+            payload['response_format'] = {'type': 'json_object'}
         answer = request_json(GO_URL, model_token, payload=payload,
                               headers={'x-opencode-session': f'karjera30-pr-{number}-{head}'})
         choice = answer['choices'][0]
