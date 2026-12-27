@@ -27,8 +27,8 @@ export const ru: Locale<typeof pages> = {
       label: 'Обложка',
       bookmark: { short: '⌂', long: 'Обложка' },
       date: '1997 — 2027',
-      heading: '[КАРЬЕРОЧКА \n РОДНЕНЬКАЯ]',
-      subtitle: '[Заголовок юбилейного издания]',
+      heading: '«Карьере» —\n30 лет.',
+      subtitle: 'История, которую мы пишем вместе',
       openBook: 'Открыть книгу',
       jumpToContents: 'Перейти к содержанию',
       contents: {
