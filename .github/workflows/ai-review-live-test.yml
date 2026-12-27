@@ -1,0 +1,31 @@
+name: AI Review live test
+
+on:
+  push:
+    branches: [ci/opencode-review]
+    paths: ['.github/workflows/ai-review-live-test.yml']
+
+permissions: {}
+
+jobs:
+  live:
+    if: github.repository == 'letunovski/30th-anniversary' && github.actor == 'letunovski'
+    runs-on: ubuntu-latest
+    environment: ai-review
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 9fe7accd099d720e2679b1d4bc64860f12d33514
+          persist-credentials: false
+      - name: Review PR 39 with OpenCode Go
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          REVIEW_MODEL: ${{ vars.AI_REVIEW_MODEL || 'deepseek-v4.1-flash' }}
+        run: |
+          python3 -c 'import json, os; print(json.dumps({"number":39,"pull_request":{"head":{"sha":os.environ["GITHUB_SHA"]}}}))' > "$RUNNER_TEMP/ai-review-event.json"
+          GITHUB_EVENT_PATH="$RUNNER_TEMP/ai-review-event.json" python3 .github/scripts/ai_review.py
