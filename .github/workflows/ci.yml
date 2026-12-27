@@ -63,7 +63,7 @@ jobs:
         with:
           name: site
           path: dist/
-      - name: Publish checked build via FTPS
+      - name: Publish checked build via FTP
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
           server: ${{ vars.FTP_SERVER }}
@@ -92,37 +92,144 @@ jobs:
           FTP_SERVER: ${{ vars.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          PR: ${{ github.event.number }}
         run: |
           set -euo pipefail
           [[ "$SUBDIR" =~ ^staging/pr-[1-9][0-9]*/$ ]]
           : "${FTP_SERVER:?}" "${FTP_USERNAME:?}" "${FTP_PASSWORD:?}"
           python3 - <<'PY'
-          import ftplib, os
+          import ftplib, os, re, sys, time
+
+          MAX_ENTRIES, MAX_DEPTH, MAX_LISTING = 5000, 20, 2**20
+          STATE_FILE = '.ftp-deploy-sync-state.json'
+          deadline = time.monotonic() + 240
           ftp = ftplib.FTP()
-          ftp.connect(os.environ['FTP_SERVER'], 21, timeout=30)
-          ftp.login(os.environ['FTP_USERNAME'], os.environ['FTP_PASSWORD'])
-          root = os.environ['SITE_ROOT'].rstrip('/')
-          path = f"{root}/{os.environ['SUBDIR'].strip('/')}"
-          def rm_rf(p):
-              try:
-                  names = ftp.nlst(p)
-              except ftplib.error_perm:
-                  return
-              for n in names:
-                  if n in ('.', '..'):
+          doing, planned, deleted = 'checking the inputs', 0, 0
+
+          class Refused(Exception):
+              pass
+
+          def ensure(ok, problem):
+              if not ok:
+                  raise Refused(problem)
+
+          def note(action, path=''):
+              global doing
+              doing = action + re.sub(r'[^\w./ -]', '?', path, flags=re.ASCII)
+              ensure(time.monotonic() < deadline, 'out of time')
+
+          def listing(folder):
+              note('listing ', folder)
+              ftp.cwd(folder)
+              ensure(ftp.pwd() == folder, 'the server reports another path here, perhaps a link')
+              data = bytearray()
+              with ftp.transfercmd('MLSD') as connection:
+                  while chunk := connection.recv(8192):
+                      data.extend(chunk)
+                      ensure(len(data) <= MAX_LISTING, 'the listing is too long')
+                      ensure(time.monotonic() < deadline, 'out of time')
+              ensure('truncated' not in ftp.voidresp().lower(), 'the listing is incomplete')
+              *lines, rest = data.decode('utf-8', 'surrogateescape').split('\r\n')
+              ensure(not rest, 'the listing is cut off')
+              children = {}
+              for line in lines:
+                  entry = re.fullmatch(r'((?:[^\s;=]+=[^\s;]*;)+) ([^\x00-\x1f\x7f]+)', line)
+                  ensure(entry, 'a line is not in MLSD format')
+                  name = entry[2]
+                  types = re.findall(r'(?:^|;)type=([^;]*)', entry[1].lower())
+                  ensure(len(types) == 1, 'an entry does not have exactly one type')
+                  if types[0] in ('cdir', 'pdir') or (types[0] == 'dir' and name in ('.', '..')):
                       continue
-                  full = n if n.startswith('/') else f'{p}/{n}'
+                  ensure('/' not in name and name not in ('.', '..'), 'an entry is not a direct child')
+                  ensure(name not in children, 'a name is listed twice')
+                  children[name] = types[0]
+              return children
+
+          def find(parent, name):
+              kind, path = listing(parent).get(name), f'{parent}/{name}'
+              note('looking for ', path)
+              if kind is None:
                   try:
-                      ftp.delete(full)
-                  except ftplib.error_perm:
-                      rm_rf(full)
+                      ftp.cwd(path)
+                  except ftplib.error_perm as error:
+                      if str(error)[:3] == '550':
+                          return None
+                      raise
+                  raise Refused('the folder opens although it is not listed')
+              ensure(kind == 'dir', 'it is not a plain folder')
+              return path
+
+          def clean_up():
+              global planned, deleted
+              pr, subdir, root, server, user, password = (os.environ.get(name, '') for name in (
+                  'PR', 'SUBDIR', 'SITE_ROOT', 'FTP_SERVER', 'FTP_USERNAME', 'FTP_PASSWORD'))
+              ensure(re.fullmatch(r'[1-9][0-9]{0,9}', pr), 'PR is not a pull request number')
+              ensure(subdir == f'staging/pr-{pr}/', 'SUBDIR does not belong to this pull request')
+              ensure(re.fullmatch(r'(?:/[A-Za-z0-9_-][A-Za-z0-9._-]*)+/', root),
+                     'SITE_ROOT is not a plain absolute path ending in /')
+              ensure(re.fullmatch(r'[A-Za-z0-9._:-]+', server), 'FTP_SERVER is not a host name')
+              for name, value in ('FTP_USERNAME', user), ('FTP_PASSWORD', password):
+                  ensure(re.fullmatch(r'[^\x00-\x1f\x7f]+', value), f'{name} is missing or has control characters')
+
+              note('connecting')
+              ftp.connect(server, 21, timeout=30)
+              note('logging in')
+              ftp.login(user, password)
+              ftp.voidcmd('TYPE A')
+
+              root = root.rstrip('/')
+              staging = find(root, 'staging')
+              target = staging and find(staging, f'pr-{pr}')
+              if not target:
+                  print('already absent:', f'{root}/{subdir}')
+                  return
+
+              files, folders, waiting = [], [], [target]
+              while waiting:
+                  folder = waiting.pop()
+                  ensure(folder.count('/') - target.count('/') <= MAX_DEPTH, 'the preview is nested too deeply')
+                  folders.append(folder)
+                  for name, kind in listing(folder).items():
+                      ensure(kind in ('file', 'dir'), 'an entry is neither a plain file nor a plain folder')
+                      ensure(name.isprintable() and name == name.strip() and '\\' not in name,
+                             'a name has unusual characters')
+                      (files if kind == 'file' else waiting).append(f'{folder}/{name}')
+                  ensure(len(files) + len(folders) + len(waiting) <= MAX_ENTRIES, 'the preview has too many entries')
+
+              note('leaving ', target)
+              ftp.cwd(staging)
+              ensure(ftp.pwd() == staging, 'unexpected working directory')
+
+              # A reopened PR must not reuse stale sync state after a partial cleanup.
+              files.sort(key=lambda path: path != f'{target}/{STATE_FILE}')
+              plan = [(ftp.delete, path) for path in files] + [(ftp.rmd, path) for path in reversed(folders)]
+              planned = len(plan)
+              for delete, path in plan:
+                  note('deleting ', path)
+                  delete(path)
+                  deleted += 1
+              print('removed', target)
+
+          try:
+              clean_up()
+          except Exception as error:
+              code = re.match(r'[1-5][0-9][0-9]', str(error)) if isinstance(error, ftplib.Error) else None
+              answer = code[0] if code else ''
+              reason = str(error) if isinstance(error, Refused) else type(error).__name__ + (answer and f' (FTP code {answer})')
+              if not planned:
+                  result = 'Nothing was deleted.'
+              else:
+                  result = f'Partial cleanup: {deleted} of {planned} files and folders deleted.'
+                  if not isinstance(error, Refused) and answer[:1] not in ('4', '5'):
+                      result += ' The last command had no clear answer and may have taken effect.'
+              sys.exit(f'cleanup failed while {doing}: {reason}. {result}')
+          else:
               try:
-                  ftp.sendcmd('RMD ' + p)
-              except ftplib.error_perm:
+                  ftp.quit()
+              except Exception:
                   pass
-          rm_rf(path)
-          print('removed', path)
-          ftp.quit()
+          finally:
+              ftp.close()
           PY
 
   comment:
