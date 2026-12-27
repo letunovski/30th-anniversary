@@ -15,6 +15,10 @@ function setAddress(page: PageConfig) {
   history.replaceState(null, '', '#' + page.id)
 }
 
+const SWIPE_DISTANCE = 80
+const SWIPE_DIRECTION_RATIO = 1.6
+const ZOOM_THRESHOLD = 1.01
+
 const SCROLL_KEYS = /^(Page(Up|Down)|Home|End|Arrow(Up|Down))$/
 
 const BOOK_KEYS = /^(Tab|Enter| |Home|End|Page.+|Arrow.+)$/
@@ -33,8 +37,8 @@ export function useBookNavigation(pages: BookConfig) {
   }, [current])
 
   const show = useCallback((index: number, focusPage = false) => {
-    // Remove inert before moving focus.
     flushSync(() => setCurrent(index))
+    currentRef.current = index
     const el = chapterRefs.current[index]
     if (el) {
       el.scrollTo({ top: 0 })
@@ -49,10 +53,14 @@ export function useBookNavigation(pages: BookConfig) {
   }, [pages, show])
 
   useEffect(() => {
-    const id = requestAnimationFrame(() =>
-      requestAnimationFrame(() => setStarting(false)),
-    )
-    return () => cancelAnimationFrame(id)
+    let secondFrame: number | undefined
+    const firstFrame = requestAnimationFrame(() => {
+      secondFrame = requestAnimationFrame(() => setStarting(false))
+    })
+    return () => {
+      cancelAnimationFrame(firstFrame)
+      if (secondFrame !== undefined) cancelAnimationFrame(secondFrame)
+    }
   }, [])
 
   useEffect(() => {
@@ -76,7 +84,6 @@ export function useBookNavigation(pages: BookConfig) {
       setKeyboard(false)
       setPointer(e.pointerType)
     }
-    // A tap can trigger pointerover under a stationary mouse.
     const onMove = (e: PointerEvent) => setPointer(e.pointerType)
     document.addEventListener('keydown', onKey, true)
     document.addEventListener('pointerdown', onPress, true)
@@ -90,14 +97,15 @@ export function useBookNavigation(pages: BookConfig) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
-      const t = e.target as HTMLElement
-      if (t.closest('input, textarea, select, [contenteditable=true]')) return
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+      const target = e.target instanceof Element ? e.target : null
+      const editable = target?.closest('[contenteditable]')
+      if (target?.closest('input, textarea, select') || (editable && editable.getAttribute('contenteditable') !== 'false')) return
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault()
         select(currentRef.current + (e.key === 'ArrowRight' ? 1 : -1), { focusPage: true })
       }
-      if (SCROLL_KEYS.test(e.key) && !t.closest('.chapter')) {
+      if (SCROLL_KEYS.test(e.key) && !target?.closest('.chapter')) {
         chapterRefs.current[currentRef.current]?.focus({ preventScroll: true })
       }
     }
@@ -106,7 +114,8 @@ export function useBookNavigation(pages: BookConfig) {
   }, [select])
 
   const onTrackClick = (e: React.MouseEvent) => {
-    const target = e.target as HTMLElement
+    if (!(e.target instanceof Element)) return
+    const target = e.target
     const scrollButton = target.closest('.scroll-more')
     if (scrollButton) {
       const spread = scrollButton.closest('.spread')
@@ -127,8 +136,8 @@ export function useBookNavigation(pages: BookConfig) {
   }
 
   const onTouchStart = (e: React.TouchEvent) => {
-    const onPage = (e.target as HTMLElement).closest('.track')
-    const zoomed = (window.visualViewport?.scale ?? 1) > 1.01
+    const onPage = e.target instanceof Element && e.target.closest('.track')
+    const zoomed = (window.visualViewport?.scale ?? 1) > ZOOM_THRESHOLD
     const p = e.touches[0]
     touchRef.current = onPage && !zoomed && e.touches.length === 1 ? { x: p.clientX, y: p.clientY } : null
   }
@@ -136,15 +145,18 @@ export function useBookNavigation(pages: BookConfig) {
   const onTouchEnd = (e: React.TouchEvent) => {
     const touch = touchRef.current
     touchRef.current = null
-    if (!touch || e.changedTouches.length !== 1) return
+    if (!touch || e.changedTouches.length !== 1 || e.touches?.length > 0) return
+    if ((window.visualViewport?.scale ?? 1) > ZOOM_THRESHOLD) return
     const p = e.changedTouches[0]
     const dx = p.clientX - touch.x
     const dy = p.clientY - touch.y
-    if (Math.abs(dx) > 80 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+    if (Math.abs(dx) > SWIPE_DISTANCE && Math.abs(dx) > Math.abs(dy) * SWIPE_DIRECTION_RATIO) {
       select(currentRef.current + (dx < 0 ? 1 : -1), { focusPage: true })
     }
   }
 
-  const onTouchCancel = () => { touchRef.current = null }
+  const onTouchCancel = () => {
+    touchRef.current = null
+  }
   return { current, starting, keyboard, pointer, chapterRefs, select, onTrackClick, onTouchStart, onTouchEnd, onTouchCancel }
 }

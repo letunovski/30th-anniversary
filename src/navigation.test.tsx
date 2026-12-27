@@ -187,6 +187,21 @@ describe('keyboard', () => {
     expect(openPage().id).toBe(cover.id)
   })
 
+  test.each(['', 'plaintext-only', 'true'])('arrows in contenteditable="%s" are not page navigation', (mode) => {
+    const field = openBook().appendChild(document.createElement('div'))
+    field.setAttribute('contenteditable', mode)
+    const child = field.appendChild(document.createElement('span'))
+    expect(fireEvent.keyDown(child, { key: 'ArrowRight' })).toBe(true)
+    expect(openPage().id).toBe(cover.id)
+  })
+
+  test('a key event already handled by another control does not turn the page', () => {
+    const field = openBook().appendChild(document.createElement('div'))
+    field.addEventListener('keydown', (event) => event.preventDefault())
+    fireEvent.keyDown(field, { key: 'ArrowRight' })
+    expect(openPage().id).toBe(cover.id)
+  })
+
   test('arrow keys in a text field stay there', () => {
     const field = openBook().appendChild(document.createElement('input'))
     fireEvent.keyDown(field, { key: 'ArrowRight' })
@@ -244,6 +259,15 @@ describe('touch', () => {
       fireEvent.touchEnd(target, { touches: [], changedTouches: [two] })
       expect(openPage().id).toBe(cover.id)
     }
+  })
+
+  test('zooming during a gesture cancels page navigation', () => {
+    openBook()
+    vi.stubGlobal('visualViewport', { scale: 1 })
+    fireEvent.touchStart(openPage(), { touches: [at([300, 100])] })
+    vi.stubGlobal('visualViewport', { scale: 2 })
+    fireEvent.touchEnd(openPage(), { touches: [], changedTouches: [at([100, 100])] })
+    expect(openPage().id).toBe(cover.id)
   })
 
   test('while the view is zoomed in, a finger moves the view and does not turn the page', () => {

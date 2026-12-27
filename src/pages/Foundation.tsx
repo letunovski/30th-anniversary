@@ -1,15 +1,14 @@
 import type { LayoutProps } from '../chapters'
 import { Heading } from '../components/Heading'
 import { Placeholder } from '../components/Placeholder'
+import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterEndline } from '../components/ChapterEndline'
 
 export function Foundation({ text, contentsButton, continueButton, nextLink }: LayoutProps<'foundation'>) {
   return (
     <>
       <section className="spread opening archive-opening">
-        <header className="archive-masthead">
-          <span>{text.label}</span>
-          {contentsButton}
-        </header>
+        <ChapterHeader label={text.label} className="archive-masthead">{contentsButton}</ChapterHeader>
         <div className="archive-title">
           <Heading>{text.heading}</Heading>
           <p>{text.introduction}</p>
@@ -23,9 +22,7 @@ export function Foundation({ text, contentsButton, continueButton, nextLink }: L
             </div>
           ))}
         </div>
-        <div className="endline">
-          {continueButton}
-        </div>
+        <ChapterEndline>{continueButton}</ChapterEndline>
       </section>
       <section className="spread archive-reading">
         <div className="archive-detail">

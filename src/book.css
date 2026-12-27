@@ -776,7 +776,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 :root{color-scheme:light;--gutter:clamp(34px,6.6vw,114px);--right:clamp(90px,9vw,150px);--tab-visible:60px}
 html,body{width:100%;height:100%;margin:0;overflow:hidden;overflow:clip;overscroll-behavior:none}
 body{background:#dce4d8;font-family:Plex,Arial,sans-serif}
-/* The text of <noscript>. With JavaScript this element does not exist, and the reader keeps the rules above. */
 .fallback{padding:clamp(26px,4.1vh,56px) var(--gutter)}
 .fallback p{margin-top:1em}
 :is(html,body):has(.fallback){height:auto;overflow:visible}
@@ -789,8 +788,6 @@ h1,h2,h3{font-weight:400}
 .track{display:flex;width:100%;height:100%;transform:translate3d(calc(var(--position,0) * -100%),0,0);transition:transform 680ms cubic-bezier(.76,0,.24,1);touch-action:pan-y pinch-zoom}
 .track.starting{transition:none!important}
 .chapter{flex:0 0 100%;width:100%;min-width:0;height:100%;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) var(--paper);scrollbar-gutter:stable;overscroll-behavior:contain;background:var(--paper);color:var(--ink);font-family:var(--body-font,Plex),Arial,sans-serif;overflow-wrap:anywhere;outline:none}
-/* The open page has the focus after almost every step. Only readers who use the keyboard see it, drawn inside the page.
-   Its parts (.spread) must not be positioned, or their backgrounds cover the ring. */
 .book[data-keyboard] .chapter:focus{outline:3px solid currentColor;outline-offset:-3px}
 .spread{padding:clamp(26px,4.1vh,56px) var(--right) clamp(36px,5vh,68px) var(--gutter);min-height:75vh;min-height:75dvh}
 .opening{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:clamp(24px,4.5vh,54px)}
@@ -802,8 +799,6 @@ h3{font-size:clamp(20px,2.1vw,31px);line-height:1.25}
 p{font-size:clamp(17px,1.65vw,24px);line-height:1.5;overflow-wrap:break-word}
 .lead{font-size:clamp(20px,2.1vw,30px)}
 .body-placeholder{font-size:18px}
-/* A frame is at least as high as --frame, padding included, and grows with a long text. ::before holds it open from the
-   inside, in a column without width: with a min-height, a box with an aspect-ratio no longer follows its content. */
 .placeholder::before{content:"";grid-area:1/1;height:calc(var(--frame) - 48px)}
 .placeholder{--frame:180px;background:var(--slot);color:var(--slot-ink,var(--ink));display:grid;grid-template-columns:0 minmax(0,1fr);place-items:center;max-width:100%;padding:24px;text-align:center;font-family:var(--body-font,Plex),Arial,sans-serif;font-size:14px;letter-spacing:0;font-weight:400}
 .media figcaption{font-size:13px;padding:12px 0 0;border-bottom:1px solid var(--line);padding-bottom:13px}
@@ -826,7 +821,6 @@ p{font-size:clamp(17px,1.65vw,24px);line-height:1.5;overflow-wrap:break-word}
 .cover-bottom .scroll-more{flex:none;font-size:25px;width:44px;height:44px}
 .cover-contents{background:#edf0e9;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:9vw;align-content:center;min-height:100dvh}
 .contents-left h2{margin-bottom:20px}
-/* A long name widens the first column, up to half of the list. */
 .contents-index{--columns:fit-content(50%) minmax(0,1fr) 30px;border-top:1px solid #869687;display:grid;grid-template-columns:var(--columns);column-gap:15px}
 .contents-index button{display:grid;grid-column:1/-1;grid-template-columns:var(--columns);column-gap:inherit;align-items:center;text-align:left;width:100%;min-height:72px;border-bottom:1px solid #869687;font-size:17px}
 .contents-index span:first-child{min-width:115px}
@@ -888,7 +882,6 @@ p{font-size:clamp(17px,1.65vw,24px);line-height:1.5;overflow-wrap:break-word}
 .journal-list h3{margin-bottom:10px}
 
 .campus{--paper:#e0e9e3;--ink:#274237;--line:#81968b;--slot:#c6d6cc;--display-font:Oswald;--body-font:Manrope}
-/* The introduction takes the width it needs and no more than a third, so that it cannot squeeze the heading. */
 .campus-title{display:grid;grid-template-columns:1fr fit-content(33%);align-items:end;gap:24px}
 .campus-title p{min-width:0}
 .campus-title h1{font-size:clamp(46px,7.2vw,112px);letter-spacing:-.028em;line-height:1.09}
@@ -929,17 +922,12 @@ p{font-size:clamp(17px,1.65vw,24px);line-height:1.5;overflow-wrap:break-word}
 .bookmark:focus-visible .tab-text{height:auto}
 .bookmark[aria-current=page]{border-left:4px solid var(--tab-ink);font-weight:700}
 .tab-short{font-size:12px;text-align:center;overflow-wrap:anywhere;padding-inline:2px}
-/* The broad edge moves the text of the current tab to the right: more padding keeps it inside the window. */
 .bookmark[aria-current=page] .tab-short{padding-inline:3px}
 .bookmark[aria-current=page] .tab-long{padding-inline:4px}
-/* Only an open bookmark makes room for this text: a hidden one must not keep the others from fitting into a low window. */
 .tab-text{font-size:15px;padding-right:15px;overflow-wrap:anywhere;display:grid;align-content:center;height:0}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 @media(min-width:1650px){.spread{padding-left:12vw;padding-right:13vw}}
-/* Beside other content a column of text grows with its longest word, so that no word is cut while there is room for it.
-   These are the limits: with them the other column keeps its place, whatever the word. */
 .today-copy dt,.archive-index time,.journal-list time{overflow-wrap:break-word;max-width:45vw}
-/* The rows of these lists share its columns: one long name or date moves them all. */
 @supports(grid-template-columns:subgrid){.contents-index button,.archive-index>div,.journal-list>div{grid-template-columns:subgrid}}
 @media(min-width:851px){.family-heading h1{max-width:min(68vw,1080px)}.campus-title h1{max-width:65vw}.family-aside,.journal-copy{max-width:45vw}}
 @media(max-width:850px){
@@ -1003,8 +991,6 @@ p{font-size:clamp(17px,1.65vw,24px);line-height:1.5;overflow-wrap:break-word}
 .tab-long+.tab-text{padding-left:6px}
 @media(max-width:480px){:root{--tab-visible:52px;--right:67px}.bookmark .tab-short{font-size:11px}.bookmark .tab-symbol{font-size:21px}.bookmark .tab-long{font-size:10px}}
 
-/* Hover, for every device that has more than a touchscreen. Where a mouse and a touchscreen work side by side, a touch
-   leaves the element hovered; App.tsx reports the touch in data-pointer. */
 @media not all and (any-hover:none) and (any-pointer:coarse){
  .book:not([data-pointer=touch]) :is(.folio,.archive-masthead) button:hover{opacity:.68}
  .book:not([data-pointer=touch]) .endline .scroll-more:hover{background:var(--slot);border-color:currentColor}

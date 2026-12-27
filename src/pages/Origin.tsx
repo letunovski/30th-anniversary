@@ -1,34 +1,27 @@
 import { Fragment } from 'react'
 import type { LayoutProps } from '../chapters'
 import { Heading } from '../components/Heading'
-import { Placeholder } from '../components/Placeholder'
+import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterEndline } from '../components/ChapterEndline'
+import { MediaFigure } from '../components/MediaFigure'
+import { Paragraphs } from '../components/Paragraphs'
 
 export function Origin({ text, contentsButton, continueButton, nextLink }: LayoutProps<'origin'>) {
   return (
     <>
       <section className="spread opening origin-opening">
-        <header className="folio">
-          <span>{text.label}</span>
-          {contentsButton}
-        </header>
+        <ChapterHeader label={text.label}>{contentsButton}</ChapterHeader>
         <div className="origin-grid">
           <div className="origin-copy">
             <Heading>{text.heading}</Heading>
             <p className="lead">{text.introduction}</p>
-            {text.body.map((paragraph, i) => (
-              <p className="body-placeholder" key={i}>{paragraph}</p>
-            ))}
+            <Paragraphs body={text.body} className="body-placeholder" />
           </div>
           {text.media && (
-            <figure className="media">
-              <Placeholder className="landscape">{text.media.placeholder}</Placeholder>
-              <figcaption>{text.media.caption}</figcaption>
-            </figure>
+            <MediaFigure className="landscape" media={text.media} />
           )}
         </div>
-        <div className="endline">
-          {continueButton}
-        </div>
+        <ChapterEndline>{continueButton}</ChapterEndline>
       </section>
       <section className="spread origin-reading">
         {text.sections.map((section, i) => (
@@ -38,14 +31,9 @@ export function Origin({ text, contentsButton, continueButton, nextLink }: Layou
               {section.byline && <p>{section.byline}</p>}
             </div>
             <div className="reading-detail">
-              {section.body.map((paragraph, j) => (
-                <p key={j}>{paragraph}</p>
-              ))}
+              <Paragraphs body={section.body} />
               {section.media && (
-                <figure className="media">
-                  <Placeholder className="wide">{section.media.placeholder}</Placeholder>
-                  <figcaption>{section.media.caption}</figcaption>
-                </figure>
+                <MediaFigure className="wide" media={section.media} />
               )}
             </div>
           </Fragment>

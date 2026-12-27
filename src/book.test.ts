@@ -101,6 +101,12 @@ describe('the locale', () => {
     }
   })
 
+  test.each(Object.keys(locale.shared))('a deleted shared label %s is refused', (name) => {
+    expect(check(({ shared }) => Reflect.deleteProperty(shared, name))).toEqual([
+      `- src/locales/ru.ts, field "shared.${name}": must not be blank.`,
+    ])
+  })
+
   test('a page without its text is refused', () => {
     expect(check(({ pages }) => Reflect.deleteProperty(pages, 'plants'))).toEqual([
       '- src/locales/ru.ts, page 6 "meadow", field "pages.plants": is missing.',
