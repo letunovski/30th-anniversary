@@ -13,7 +13,7 @@ const openReal = (hash?: string) => openBook(hash, { pages, locale: ru })
 const nameOf = (selector: string) => document.querySelector(selector)!.getAttribute('aria-label')
 
 test('the book has no mistakes', () => {
-  expect(() => checkLocale(pages, ru)).not.toThrow() // pages.ts checks itself when it is loaded
+  expect(() => checkLocale(pages, ru)).not.toThrow()
 })
 
 test('the chapters follow the configured order', () => {

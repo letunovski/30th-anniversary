@@ -78,7 +78,7 @@ describe('address', () => {
     expectOpen(last)
     expectFocusAtTop()
     await travel(() => history.back())
-    expectOpen(cover, '') // the bare address with which the book was opened
+    expectOpen(cover, '')
     expectFocusAtTop()
     await travel(() => history.forward())
     expectOpen(last)
@@ -105,7 +105,7 @@ describe('address', () => {
     expect(scrollTo).not.toHaveBeenCalled()
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(changes).toHaveBeenCalledTimes(1)
-    expect(history.length).toBe(entries + 1) // made by the browser for the typed address
+    expect(history.length).toBe(entries + 1)
     await travel(() => history.back())
     expectOpen(last)
     window.removeEventListener('hashchange', changes)
@@ -169,7 +169,7 @@ describe('keyboard', () => {
     openBook()
     const entries = history.length
     for (const page of [...chapters, last]) {
-      expect(press('ArrowRight')).toBe(false) // false: the browser does not scroll as well
+      expect(press('ArrowRight')).toBe(false)
       expectOpen(page)
       expectFocusAtTop()
     }
@@ -223,7 +223,7 @@ describe('touch', () => {
       [[300, 100], [100, 180], chapters[1]],
       [[100, 100], [181, 100], chapters[0]],
       [[100, 100], [300, 100], cover],
-      [[100, 100], [300, 100], cover], // nothing before the first page
+      [[100, 100], [300, 100], cover],
     ] as const) {
       swipe([...from], [...to])
       expectOpen(page)
@@ -235,7 +235,7 @@ describe('touch', () => {
     openBook()
     swipe([300, 100], [220, 100])
     swipe([300, 100], [200, 170])
-    fireEvent.touchStart(bookmarkOf(last), { touches: [at([300, 100])] }) // begun outside the pages
+    fireEvent.touchStart(bookmarkOf(last), { touches: [at([300, 100])] })
     fireEvent.touchEnd(openPage(), { changedTouches: [at([100, 100])] })
     fireEvent.touchStart(openPage(), { touches: [at([300, 100])] })
     fireEvent.touchCancel(openPage())
@@ -246,12 +246,10 @@ describe('touch', () => {
   test('gestures with two fingers do not turn the page, however the fingers come and go', () => {
     openBook()
     const [one, two, away] = [at([300, 100]), at([200, 100]), at([100, 100])]
-    // both at once
     fireEvent.touchStart(openPage(), { touches: [one, two] })
     fireEvent.touchEnd(openPage(), { touches: [two], changedTouches: [away] })
     fireEvent.touchEnd(openPage(), { touches: [], changedTouches: [away] })
     expect(openPage().id).toBe(cover.id)
-    // the second one later, on the same page or on a bookmark
     for (const target of [openPage(), bookmarkOf(last)]) {
       fireEvent.touchStart(openPage(), { touches: [one] })
       fireEvent.touchStart(target, { touches: [one, two] })
@@ -312,7 +310,7 @@ describe('focus', () => {
     openBook(`#${last.id}`)
     for (const key of ['PageDown', 'PageUp', 'Home', 'End', 'ArrowDown', 'ArrowUp']) {
       bookmarkOf(cover).focus()
-      expect(press(key)).toBe(true) // true: the browser goes on and scrolls what has the focus now
+      expect(press(key)).toBe(true)
       expect(document.activeElement).toBe(openPage())
       openPage().blur()
       press(key)
@@ -352,7 +350,6 @@ test('the book knows a finger from a mouse, so that a tapped bookmark does not s
   expect(pointer()).toBe('mouse')
   fireEvent.pointerDown(bookmarkOf(last), { pointerType: 'touch' })
   expect(pointer()).toBe('touch')
-  // The tap moves the pages, and the browser reports what now lies below the resting mouse.
   fireEvent.pointerOver(openPage(), { pointerType: 'mouse' })
   expect(pointer()).toBe('touch')
   fireEvent.pointerMove(openPage(), { pointerType: 'mouse' })
