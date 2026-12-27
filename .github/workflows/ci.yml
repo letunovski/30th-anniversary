@@ -56,6 +56,8 @@ jobs:
           retention-days: 5
 
   deploy:
+    permissions:
+      contents: read
     needs: check
     if: >-
       (github.event_name == 'push' && github.ref == 'refs/heads/main' &&
@@ -74,7 +76,7 @@ jobs:
         with:
           name: site
           path: dist/
-      - name: Publish checked build via FTPS
+      - name: Publish checked build via FTP
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
           server: ${{ vars.FTP_SERVER }}
@@ -89,6 +91,28 @@ jobs:
             **/.git*
             **/.git*/**
 
+      # The script is not on main yet. Check its exact bytes before running it with FTP credentials.
+      - name: Verify preview checker
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          mkdir scripts
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$GITHUB_REPOSITORY/contents/scripts/cleanup_preview.py?ref=$REVISION" > scripts/cleanup_preview.py
+          printf '%s  scripts/cleanup_preview.py\n' '77fa5f1564fbe16cf47e805bf06f7c26420eb41416ab2cbd539626fec4d709f1' | sha256sum --check --status
+      - name: Check FTP preview with PWD and MLSD
+        if: github.event_name == 'pull_request'
+        timeout-minutes: 3
+        env:
+          FTP_SERVER: ${{ vars.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          PR: ${{ github.event.number }}
+        run: python3 -I scripts/cleanup_preview.py --check
+
   cleanup:
     if: >-
       github.event_name == 'pull_request' && github.event.action == 'closed' &&
@@ -96,45 +120,26 @@ jobs:
       github.actor != 'dependabot[bot]' && vars.STAGING_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
     environment: staging
     steps:
+      # The next step holds the FTP secrets: run the script from main, never from the pull request.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
       - name: Remove only this preview
         env:
           FTP_SERVER: ${{ vars.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          PR: ${{ github.event.number }}
         run: |
           set -euo pipefail
           [[ "$SUBDIR" =~ ^staging/pr-[1-9][0-9]*/$ ]]
           : "${FTP_SERVER:?}" "${FTP_USERNAME:?}" "${FTP_PASSWORD:?}"
-          python3 - <<'PY'
-          import ftplib, os
-          ftp = ftplib.FTP()
-          ftp.connect(os.environ['FTP_SERVER'], 21, timeout=30)
-          ftp.login(os.environ['FTP_USERNAME'], os.environ['FTP_PASSWORD'])
-          root = os.environ['SITE_ROOT'].rstrip('/')
-          path = f"{root}/{os.environ['SUBDIR'].strip('/')}"
-          def rm_rf(p):
-              try:
-                  names = ftp.nlst(p)
-              except ftplib.error_perm:
-                  return
-              for n in names:
-                  if n in ('.', '..'):
-                      continue
-                  full = n if n.startswith('/') else f'{p}/{n}'
-                  try:
-                      ftp.delete(full)
-                  except ftplib.error_perm:
-                      rm_rf(full)
-              try:
-                  ftp.sendcmd('RMD ' + p)
-              except ftplib.error_perm:
-                  pass
-          rm_rf(path)
-          print('removed', path)
-          ftp.quit()
-          PY
+          python3 -I scripts/cleanup_preview.py --delete
 
   comment:
     needs: deploy
