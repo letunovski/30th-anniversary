@@ -137,4 +137,19 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR: ${{ github.event.number }}
-        run: gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "staging -> https://karjera30.ru/${SUBDIR}"
+        run: |
+          set -euo pipefail
+          body="staging -> https://karjera30.ru/${SUBDIR}"
+          # Read every page before deciding, so an API or parsing error stops the step before it can post.
+          pages=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100")
+          found=$(jq -s --arg body "$body" '
+            if length == 0 or any(.[]; type != "array") or any(.[][]; (.body | type) != "string")
+            then error("unexpected comments response")
+            else map(.[] | select(.user.login == "github-actions[bot]" and .body == $body)) | length
+            end
+          ' <<<"$pages")
+          if [[ "$found" == 0 ]]; then
+            gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            echo "Staging link already posted (matching comments: $found)."
+          fi
