@@ -1,6 +1,12 @@
 name: AI Review
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/ai-review.yml'
+      - '.github/scripts/ai_review.py'
+      - '.github/scripts/test_ai_review.py'
   pull_request_target:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
@@ -8,13 +14,26 @@ on:
 permissions: {}
 
 concurrency:
-  group: ai-review-${{ github.event.pull_request.number }}
+  group: ai-review-${{ github.event_name }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s .github/scripts -p test_ai_review.py -v
+
   review:
     if: >-
-      vars.AI_REVIEW_ENABLED == 'true' &&
+      github.event_name == 'pull_request_target' &&
+      vars.AI_REVIEW_ENABLED != 'false' &&
       !github.event.pull_request.draft &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login != 'dependabot[bot]'
