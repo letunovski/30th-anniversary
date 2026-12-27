@@ -72,6 +72,12 @@ jobs:
       name: ${{ github.event_name == 'push' && 'production' || 'staging' }}
       url: https://karjera30.ru/${{ env.SUBDIR }}
     steps:
+      # Later steps hold the FTP secrets: run the script from main, never from the pull request.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site
@@ -90,19 +96,6 @@ jobs:
             staging/**
             **/.git*
             **/.git*/**
-
-      # The script is not on main yet. Check its exact bytes before running it with FTP credentials.
-      - name: Verify preview checker
-        if: github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REVISION: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -euo pipefail
-          mkdir scripts
-          gh api -H 'Accept: application/vnd.github.raw+json' \
-            "repos/$GITHUB_REPOSITORY/contents/scripts/cleanup_preview.py?ref=$REVISION" > scripts/cleanup_preview.py
-          printf '%s  scripts/cleanup_preview.py\n' '77fa5f1564fbe16cf47e805bf06f7c26420eb41416ab2cbd539626fec4d709f1' | sha256sum --check --status
       - name: Check FTP preview with PWD and MLSD
         if: github.event_name == 'pull_request'
         timeout-minutes: 3
