@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { exec } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { stripVTControlCharacters } from 'node:util'
 import { describe, expect, test, vi } from 'vitest'
@@ -33,6 +33,7 @@ async function buildCopy(edit: (folder: string) => unknown, SUBDIR?: string) {
       const forTests = /\.test\.tsx?$|^(fixture|testing)\.ts$/
       await cp(join(root, part), join(folder, part), { recursive: true, filter: (path) => !forTests.test(basename(path)) })
     }
+    await mkdir(join(folder, 'chapters'))
     await edit(folder)
     const env = { ...process.env, SUBDIR, NODE_ENV: undefined, VITEST: undefined, npm_config_update_notifier: 'false' }
     const [code, output] = await new Promise<[number, string]>((resolve) =>

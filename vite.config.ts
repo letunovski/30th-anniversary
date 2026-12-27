@@ -1,8 +1,9 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 
-import { checkAddress, checkLocale, fillDocument } from './src/book.ts'
+import { withChapters } from './src/cms.ts'
+import { checkAddress, fillDocument } from './src/book.ts'
 import { ru } from './src/locales/ru.ts'
 import { pages } from './src/pages.ts'
 
@@ -13,8 +14,18 @@ export default defineConfig({
     react(),
     {
       name: 'book',
+      configureServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          if (req.url === '/admin/') req.url = '/admin/index.html'
+          next()
+        })
+      },
       buildStart() {
-        checkLocale(pages, ru)
+        const files = readdirSync('chapters').filter(name => name.endsWith('.json'))
+        withChapters(pages, ru, Object.fromEntries(files.map(name => {
+          const path = 'chapters/' + name
+          return [path, JSON.parse(read(path))]
+        })))
         checkAddress(read('index.html'), read('public/robots.txt'), read('public/sitemap.xml'))
       },
       transformIndexHtml: (html) => fillDocument(html, ru.document),

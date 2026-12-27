@@ -1,0 +1,36 @@
+backend:
+  name: github
+  repo: letunovski/30th-anniversary
+  branch: main
+  site_domain: karjera30.ru
+
+locale: ru
+local_backend: true
+publish_mode: editorial_workflow
+media_folder: public/uploads
+public_folder: /uploads
+
+collections:
+  - name: chapters
+    label: Главы
+    label_singular: Глава
+    folder: chapters
+    create: true
+    format: json
+    extension: json
+    identifier_field: id
+    slug: '{{slug}}'
+    summary: '{{label}} — {{heading}}'
+    fields:
+      - name: id
+        label: Адрес главы
+        hint: Например, 2012. После создания адрес менять нельзя.
+        widget: string
+        pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'Используйте латинские строчные буквы, цифры и дефисы']
+      - { name: after, label: После какой страницы, widget: select, options: [cover, origin, foundation, family, voices, campus, today, future], default: foundation }
+      - { name: label, label: Период, widget: string }
+      - { name: heading, label: Заголовок главы, widget: text }
+      - { name: introduction, label: Вступление, widget: text }
+      - { name: body, label: Основной текст, widget: text }
+      - { name: subheading, label: Заголовок второго разворота, widget: string }
+      - { name: reading, label: Текст второго разворота, widget: text }
