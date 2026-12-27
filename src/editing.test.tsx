@@ -5,7 +5,6 @@ import { checkLocale, definePages } from './book.ts'
 import { locale, pages } from './fixture.ts'
 import { openBook, openPage, outlineOf, setUpBook, textOf } from './testing.ts'
 
-// What an editor can do with pages.ts and the locale alone, tried on the book of fixture.ts.
 const [cover, first, second, ...rest] = pages
 const { shared } = locale
 
@@ -16,7 +15,6 @@ const contents = () =>
   [...document.querySelectorAll('.contents-index button')].map((row) => row.firstChild!.textContent)
 const bookmarks = () => [...document.querySelectorAll('.bookmark')].map((bookmark) => bookmark.ariaLabel)
 
-/** Follows the links from the cover until they are back there; returns the addresses on the way. */
 function followLinks() {
   const coverId = openPage().id
   const visited: string[] = []
@@ -267,7 +265,7 @@ test.each(pages.slice(1))('the page #$id can go, together with its text', ({ id,
   cleanup()
   openBook(`#${id}`, { pages: shorter, locale: shorterLocale })
   expect(openPage().id).toBe(cover.id) // its old address leads to the cover
-  expect(location.hash).toBe(`#${cover.id}`)
+  expect(location.hash).toBe(`#${id}`)
 })
 
 test('IDs that begin with a digit work, also for the cover', () => {

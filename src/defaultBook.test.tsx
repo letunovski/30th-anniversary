@@ -1,12 +1,10 @@
+import { screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import type { LayoutName, LayoutText } from './book.ts'
 import { checkLocale } from './book.ts'
 import { ru } from './locales/ru.ts'
 import { pages } from './pages.ts'
 import { collapse, openBook, openPage, outlineOf, setUpBook, textOf } from './testing.ts'
-
-// The real book of pages.ts and ru.ts. Editors change it all the time, so nothing here asks for a certain page, text
-// or number of entries. How each layout shows its texts is tested on the book of fixture.ts.
 
 setUpBook()
 
@@ -51,7 +49,7 @@ test('the cover exposes accessible labels', () => {
   expect(nameOf('main')).toBe(ru.shared.book)
   expect(nameOf('.bookmarks')).toBe(ru.shared.bookmarks)
   expect(nameOf('.contents-index')).toBe(cover.contents.label)
-  expect(nameOf('.open-book')).toBe(cover.openBook)
+  expect(screen.getByRole('button', { name: cover.openBook })).toBe(document.querySelector('.open-book'))
   expect(nameOf('.cover-bottom .scroll-more')).toBe(cover.jumpToContents)
 })
 

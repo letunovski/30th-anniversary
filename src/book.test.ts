@@ -4,9 +4,6 @@ import type { BookConfig } from './book.ts'
 import { checkLocale, definePages } from './book.ts'
 import { locale, pages } from './fixture.ts'
 
-// Each check and the exact place that it reports. That `npm run build` runs them: build.test.ts.
-
-/** All mistakes that a check reports, one per line. */
 function mistakes(check: () => unknown) {
   try {
     check()

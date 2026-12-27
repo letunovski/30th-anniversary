@@ -10,7 +10,6 @@ import { Campus } from './pages/Campus'
 import { Today } from './pages/Today'
 import { Future } from './pages/Future'
 
-/** Only a new layout needs an entry here, never a new page. */
 export const LAYOUTS: { [Layout in LayoutName]: ComponentType<LayoutProps<Layout>> } = {
   cover: Cover,
   origin: Origin,

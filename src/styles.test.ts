@@ -3,14 +3,10 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, onTestFinished, test } from 'vitest'
 import { openBook, setUpBook } from './testing.ts'
 
-// The other tests run without a screen: no layout, no fingers, no hover. These guard the rules in book.css that a
-// browser needs for them. They do not replace a look at the book in a browser.
-
 setUpBook()
 
 const css = readFileSync('src/book.css', 'utf8').replace(/\/\*.*?\*\//gs, '')
 
-/** The rules inside all blocks that begin with `head`. */
 function blocks(head: string) {
   return css.split(head).slice(1).map((rest) => {
     let depth = 0
@@ -19,7 +15,6 @@ function blocks(head: string) {
   })
 }
 
-/** Puts the whole book into a window of its own. The result returns the styles in force for a selector. */
 function showBook(width: number, height: number) {
   const frame = document.createElement('iframe')
   Object.assign(frame, { width, height })
@@ -60,7 +55,6 @@ describe.each([
 
   test('every column can shrink, or else its longest word has a limit', () => {
     const styles = showBook(width, height)
-    /** Lists with a column that grows with its longest word, and what stands in that column. */
     const growing = new Map([
       ['.archive-index', 'time'],
       ['.family-heading', 'h1'],
@@ -70,7 +64,6 @@ describe.each([
       ['.campus-title', 'h1'],
       ['.today-copy dl div', 'dt'],
     ])
-    /** The columns of all these lists without those that can shrink to nothing. */
     const stiff = (selector: string) =>
       styles(selector).map((style) => style.gridTemplateColumns.replace(/minmax\(0px, [\d.]+fr\)|fit-content\(\d+%\)/g, ''))
     for (const [list, item] of growing) {

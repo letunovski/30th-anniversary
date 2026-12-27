@@ -6,24 +6,21 @@ function pageIndex(pages: BookConfig, id: string) {
   return pages.findIndex((page) => page.id === id)
 }
 
-/** The page that the address names. An empty or unknown address stands for the cover. */
 function addressedIndex(pages: BookConfig) {
-  return Math.max(0, pageIndex(pages, window.location.hash.slice(1)))
+  const id = window.location.hash.slice(1)
+  return id ? pageIndex(pages, id) : 0
 }
 
-/** Writes a page into the address. Adds no entry to the browser history and causes no `hashchange`. */
 function setAddress(page: PageConfig) {
   history.replaceState(null, '', '#' + page.id)
 }
 
-/** Keys that scroll. */
 const SCROLL_KEYS = /^(Page(Up|Down)|Home|End|Arrow(Up|Down))$/
 
-/** Keys that move through the book. Others, such as the volume keys, say nothing about how someone reads. */
 const BOOK_KEYS = /^(Tab|Enter| |Home|End|Page.+|Arrow.+)$/
 
 export function useBookNavigation(pages: BookConfig) {
-  const [current, setCurrent] = useState(() => addressedIndex(pages))
+  const [current, setCurrent] = useState(() => Math.max(0, addressedIndex(pages)))
   const [starting, setStarting] = useState(true)
   const [keyboard, setKeyboard] = useState(false)
   const [pointer, setPointer] = useState('')
@@ -35,9 +32,8 @@ export function useBookNavigation(pages: BookConfig) {
     currentRef.current = current
   }, [current])
 
-  /** Shows a page from its top. */
   const show = useCallback((index: number, focusPage = false) => {
-    // Rendered at once: until then the page is inert, and browsers ignore focus() on it.
+    // Remove inert before moving focus.
     flushSync(() => setCurrent(index))
     const el = chapterRefs.current[index]
     if (el) {
@@ -46,7 +42,6 @@ export function useBookNavigation(pages: BookConfig) {
     }
   }, [])
 
-  /** Turns to another page and writes it into the address. */
   const select = useCallback((index: number, opts: { focusPage?: boolean } = {}) => {
     if (index < 0 || index >= pages.length || index === currentRef.current) return
     show(index, opts.focusPage)
@@ -60,29 +55,19 @@ export function useBookNavigation(pages: BookConfig) {
     return () => cancelAnimationFrame(id)
   }, [])
 
-  // The first page takes the focus as soon as it is there: Page Down scrolls the page that has it.
   useEffect(() => {
     chapterRefs.current[currentRef.current]?.focus({ preventScroll: true })
   }, [])
 
-  // The other way round, the page follows the address: a typed one, a link, Back and Forward.
   useEffect(() => {
-    /** An unknown address shows the cover, so it becomes the cover's address. */
-    const correctAddress = () => {
-      const id = window.location.hash.slice(1)
-      if (id && pageIndex(pages, id) === -1) setAddress(pages[0])
-    }
     const onHash = () => {
-      correctAddress()
-      show(addressedIndex(pages), true)
+      const index = addressedIndex(pages)
+      if (index !== -1) show(index, true)
     }
-    correctAddress()
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [pages, show])
 
-  // How the reader works at the moment. With it book.css shows the focus of a page only to those who use the
-  // keyboard, and leaves nothing hovered after a touch.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!e.altKey && !e.ctrlKey && !e.metaKey && BOOK_KEYS.test(e.key)) setKeyboard(true)
@@ -91,7 +76,7 @@ export function useBookNavigation(pages: BookConfig) {
       setKeyboard(false)
       setPointer(e.pointerType)
     }
-    // Not `pointerover`: a browser sends that for a resting mouse too, when a tap moves the page below it.
+    // A tap can trigger pointerover under a stationary mouse.
     const onMove = (e: PointerEvent) => setPointer(e.pointerType)
     document.addEventListener('keydown', onKey, true)
     document.addEventListener('pointerdown', onPress, true)
@@ -112,7 +97,6 @@ export function useBookNavigation(pages: BookConfig) {
         e.preventDefault()
         select(currentRef.current + (e.key === 'ArrowRight' ? 1 : -1), { focusPage: true })
       }
-      // The browser scrolls what has the focus. After a click on a bookmark that is not the page.
       if (SCROLL_KEYS.test(e.key) && !t.closest('.chapter')) {
         chapterRefs.current[currentRef.current]?.focus({ preventScroll: true })
       }
@@ -142,10 +126,8 @@ export function useBookNavigation(pages: BookConfig) {
     if (i !== -1) select(i, { focusPage: true })
   }
 
-  /** A swipe begins with one finger on a page. A second finger ends it, also when it lands on a bookmark. */
   const onTouchStart = (e: React.TouchEvent) => {
     const onPage = (e.target as HTMLElement).closest('.track')
-    // While the view is zoomed in, one finger moves it and does not turn the page.
     const zoomed = (window.visualViewport?.scale ?? 1) > 1.01
     const p = e.touches[0]
     touchRef.current = onPage && !zoomed && e.touches.length === 1 ? { x: p.clientX, y: p.clientY } : null

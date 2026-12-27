@@ -26,10 +26,7 @@ interface Book {
   locale: typeof fixture.locale
 }
 
-/**
- * Runs `npm run build` on a copy of this project after an edit of its files. SUBDIR reaches only this one build: whatever
- * it is outside, and whatever other tests do at the same time, does not matter.
- */
+// Each build gets its own directory and SUBDIR.
 async function buildCopy(edit: (folder: string) => unknown, SUBDIR?: string) {
   const folder = await mkdtemp(join(root, '.build-test-')) // in here the copy finds node_modules
   try {
@@ -54,7 +51,6 @@ async function buildCopy(edit: (folder: string) => unknown, SUBDIR?: string) {
   }
 }
 
-/** The same with the book of fixture.ts after an edit. */
 function buildBook(edit: (book: Book) => unknown) {
   const book = structuredClone({ pages: fixture.pages, locale: fixture.locale }) as unknown as Book
   edit(book)
@@ -72,15 +68,12 @@ function buildBook(edit: (book: Book) => unknown) {
   })
 }
 
-/** The files that hold the public address. The tests take it from here, so that it can be changed without them. */
 const [template, robots, sitemap] = ['index.html', 'public/robots.txt', 'public/sitemap.xml'].map((file) =>
   readFileSync(join(root, file), 'utf8'),
 )
 const address = new DOMParser().parseFromString(template, 'text/html').querySelector<HTMLLinkElement>('link[rel=canonical]')!.href
-/** Another address, whatever the first one is. */
 const other = address.replace('://', '://other.')
 
-/** A built page says in every place what the locale says, read the way a browser without JavaScript reads it. */
 function expectDocument(html: string, copy: Locale['document'], ogLocale: string) {
   const page = new DOMParser().parseFromString(html, 'text/html')
   const all = (selector: string, name: string) => [...page.querySelectorAll(selector)].map((tag) => tag.getAttribute(name))
@@ -119,7 +112,6 @@ function expectDocument(html: string, copy: Locale['document'], ogLocale: string
   expect(page.querySelectorAll('body > *')).toHaveLength(2) // noscript and the root: no text has broken out of its place
 }
 
-/** Runs the script of a built page inside that page, as a browser does. jsdom does not run modules by itself. */
 function start(html: string, script: string) {
   const frame = document.body.appendChild(document.createElement('iframe'))
   const page = frame.contentDocument!
@@ -211,8 +203,6 @@ describe('npm run build', { concurrent: true, timeout: 120_000 }, () => {
     expect(html).toContain('<title>Test book</title>')
   })
 
-  // Every mistake stops the command, and the output names the page and the field: the type check with the line, the row
-  // and the field, the checks in book.ts in words. Page 6 is #meadow; its row is line 8 of the copy's pages.ts.
   test.each<[string, (book: Book) => unknown, RegExp]>([
     ['an unknown layout', ({ pages }) => (pages[5].layout = 'gardn'), /src\/pages\.ts:8:\d+ - error .*'"gardn"' is not assignable to type '"origin" /],
     ['a missing ID', ({ pages }) => delete pages[5].id, /src\/pages\.ts:8:\d+ - error .*Property 'id' is missing/],

@@ -1,6 +1,5 @@
 import type { Page } from '../chapters'
 
-/** A bookmark has little room for its short text: a symbol on the cover is drawn large, a word of six letters or more small. */
 function tabClass(short: string, isCover: boolean) {
   if (isCover && !/[\p{L}\p{N}]/u.test(short)) return 'tab-short tab-symbol'
   return short.split(/\s/).some((word) => word.length > 5) ? 'tab-short tab-long' : 'tab-short'

@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import type { BookConfig, Locale } from './book'
+import type { BookConfig, LayoutName, Locale } from './book'
 import type { LayoutProps, Page } from './chapters'
 import { Bookmarks } from './components/Bookmarks'
 import { LAYOUTS } from './layouts'
@@ -35,9 +35,8 @@ export default function App({ pages = defaultPages, locale = ru }: AppProps) {
         onTouchEnd={onTouchEnd}
         onTouchCancel={onTouchCancel}
       >
-        {book.map((page, i) => {
-          // The type `Locale` makes sure that a page's text fits its layout.
-          const Layout = LAYOUTS[page.layout] as ComponentType<LayoutProps>
+        {book.map(<K extends LayoutName>(page: Page<K>, i: number) => {
+          const Layout: ComponentType<LayoutProps<K>> = LAYOUTS[page.layout]
           const next = book[(i + 1) % book.length]
           const active = i === current
           return (

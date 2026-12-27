@@ -1,5 +1,3 @@
-// A small, complete book for the tests. They do not use the real pages.ts and ru.ts, so those can be edited freely.
-// Every layout is here once with all its parts, every text is different, and no ID or text key is a layout's name.
 import type { Locale } from './book.ts'
 import { definePages } from './book.ts'
 

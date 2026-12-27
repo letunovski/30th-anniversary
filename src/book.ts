@@ -1,17 +1,9 @@
-// What a book consists of: the text each layout needs, the list of pages, and the locale.
-// No wording and no markup here. How to edit the book: EDITING.md.
-
-/** Text that every page has, whatever its layout. */
 interface PageText {
-  /** The page's name: in its header, in the contents, on links to it, and for screen readers. */
   label: string
-  /** The coloured tab. `long` is also the second column of the contents. */
   bookmark: { short: string; long: string }
-  /** The main heading. In this and every other heading `\n` starts a new line. */
   heading: string
 }
 
-/** An empty frame with a caption below it. */
 interface Media {
   placeholder: string
   caption: string
@@ -20,19 +12,15 @@ interface Media {
 interface CoverText extends PageText {
   date: string
   subtitle: string
-  /** The button that leads to the first chapter. */
   openBook: string
-  /** The ↓ button, for screen readers. */
   jumpToContents: string
   contents: {
     heading: string
     introduction: string
-    /** Name of the list, for screen readers. */
     label: string
   }
 }
 
-/** The most flexible layout: any number of paragraphs and sections, frames and bylines optional. */
 interface OriginText extends PageText {
   introduction: string
   body: string[]
@@ -94,7 +82,6 @@ interface FutureText extends PageText {
   reading: { heading: string; body: string[]; caption: string }
 }
 
-/** The layouts and the text each one needs. A layout's name is also its CSS class. */
 export interface LayoutText {
   cover: CoverText
   origin: OriginText
@@ -108,23 +95,16 @@ export interface LayoutText {
 
 export type LayoutName = keyof LayoutText
 
-/** One row of pages.ts. */
 export interface PageConfig<Layout extends LayoutName = LayoutName, Text extends string = string> {
-  /** The page's address, `#id`. Keep it once the page is published. */
   id: string
-  /** Arrangement, colours and fonts. Several pages can share a layout. */
   layout: Layout
-  /** Which entry under `pages` in the locale holds the page's text. */
   content: Text
-  /** Colours of the bookmark and of the text on it. */
   tab: string
   tabInk: string
 }
 
-/** All pages in reading order: the cover, then the chapters. */
 export type BookConfig = readonly [PageConfig<'cover'>, ...PageConfig<Exclude<LayoutName, 'cover'>>[]]
 
-/** All wording of a book. Every page must have the text that its layout needs. */
 export interface Locale<Pages extends BookConfig = BookConfig> {
   document: {
     language: string
@@ -136,12 +116,9 @@ export interface Locale<Pages extends BookConfig = BookConfig> {
     enableJS: string
   }
   shared: {
-    /** Names of the whole book and of the row of bookmarks, for screen readers. */
     book: string
     bookmarks: string
-    /** The button at the top of every chapter. */
     contents: string
-    /** The ↓ button of every chapter, for screen readers. */
     continueReading: string
     down: string
     forward: string
@@ -150,7 +127,6 @@ export interface Locale<Pages extends BookConfig = BookConfig> {
   pages: { [Page in Pages[number] as Page['content']]: LayoutText[Page['layout']] }
 }
 
-/** All layouts by name, to check the list while building. The type refuses a gap here. */
 const LAYOUTS: { [Layout in LayoutName]: true } = {
   cover: true,
   origin: true,
@@ -162,14 +138,12 @@ const LAYOUTS: { [Layout in LayoutName]: true } = {
   future: true,
 }
 
-/** IDs that index.html and App.tsx already use. */
 const RESERVED_IDS = ['root', 'track', 'chapter-status']
 
 const isColor = (value: unknown) => typeof value === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)
 
 const isBlank = (value: unknown) => typeof value !== 'string' || value.trim() === ''
 
-/** Whether a value can stand in `<html lang>`: a language of two or three letters, then for example a region. */
 function isLanguageTag(value: unknown) {
   if (typeof value !== 'string' || !/^[a-z]{2,3}(-|$)/i.test(value)) return false
   try {
@@ -179,7 +153,6 @@ function isLanguageTag(value: unknown) {
   }
 }
 
-/** A value as it stands in the file, so that stray spaces and line breaks can be seen. */
 const quote = (value: unknown) => JSON.stringify(value)
 
 const describePage = ({ id }: PageConfig, i: number) => `page ${i + 1}${id ? ` ${quote(id)}` : ''}`
@@ -188,12 +161,10 @@ function refuse(mistakes: string[]) {
   if (mistakes.length > 0) throw new Error(`The book has mistakes:\n${mistakes.map((text) => `- ${text}`).join('\n')}`)
 }
 
-/** The names of the texts in all rows but one. */
 type OtherTexts<Pages, Row> = {
   [Other in keyof Pages]: Other extends Row ? never : Pages[Other] extends { content: infer Text } ? Text : never
 }[keyof Pages & number]
 
-/** What a row can have as `content`: any name, but not a blank one, nor the name in another row. */
 type OwnText<Pages, Row extends keyof Pages> = Pages[Row] extends { content: infer Text }
   ? string extends Text
     ? string
@@ -202,15 +173,11 @@ type OwnText<Pages, Row extends keyof Pages> = Pages[Row] extends { content: inf
       : string
   : string
 
-/** The rules for each row by itself. */
 type Rows<Pages> = {
   [Row in keyof Pages]: PageConfig<Row extends '0' ? 'cover' : Exclude<LayoutName, 'cover'>, OwnText<Pages, Row>>
 }
 
-/**
- * Refuses a list with a mistake in it, and names the page and the field. Its type does the same for the type check:
- * it compares a wrong list row by row, because the error for the whole list would not tell which row it is.
- */
+// Check rows separately so TypeScript points to the invalid page.
 export function definePages<const Pages extends readonly unknown[]>(
   list: [Pages] extends [Rows<Pages>] ? Pages : Rows<Pages>, // [ ] keep the exact names, on which Locale relies
 ): [Pages] extends [Rows<Pages> & BookConfig] ? Pages : BookConfig {
@@ -253,14 +220,11 @@ export function definePages<const Pages extends readonly unknown[]>(
   return list as never
 }
 
-/** Texts that are the name of a page or of something to press. Without them a reader meets a nameless page or button. */
 const NAMES = ['label', 'heading', 'bookmark.short', 'bookmark.long']
 const COVER_NAMES = ['openBook', 'jumpToContents', 'contents.label']
 
-/** The texts of `document`. index.html shows every one of them, in its metadata or to readers without JavaScript. */
 const DOCUMENT_TEXTS = ['title', 'description', 'school', 'fallbackHeading', 'summary', 'enableJS'] as const
 
-/** Refuses a locale that lacks a page's text, a name or a text of `document`, or has no usable language. Called by vite.config.ts. */
 export function checkLocale(pages: BookConfig, locale: Locale) {
   const mistakes: string[] = []
   const report = (place: string, problem: string) => mistakes.push(`src/locales/ru.ts, ${place}: ${problem}`)
@@ -286,10 +250,8 @@ export function checkLocale(pages: BookConfig, locale: Locale) {
   refuse(mistakes)
 }
 
-/** The public address of the edition. It stands in the canonical link of index.html and nowhere else in that file. */
 const addressOf = (html: string) => /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1] ?? ''
 
-/** Refuses robots.txt and sitemap.xml with another address than index.html. Called by vite.config.ts with the three texts. */
 export function checkAddress(html: string, robots: string, sitemap: string) {
   const address = addressOf(html)
   if (!/^https?:\/\/[^\s/"&<>?#]+\/([^\s"&<>?#]*\/)?$/.test(address)) {

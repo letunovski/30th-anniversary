@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import type { LayoutText } from './book.ts'
 import { pages } from './pages.ts'
@@ -10,7 +10,7 @@ test('renders the cover and all sections', () => {
   const { container } = render(<App />)
   const cover = document.getElementById(pages[0].id)! // not a selector: an ID may begin with a digit
   expect(cover.querySelector('h1')).toBeTruthy()
-  expect(cover.querySelector('.open-book')!.getAttribute('aria-label')).toBe(openBook)
+  expect(screen.getByRole('button', { name: openBook })).toBe(document.querySelector('.open-book'))
   expect(container.querySelectorAll('.chapter')).toHaveLength(pages.length)
   expect(container.querySelectorAll('.bookmark')).toHaveLength(pages.length)
 })

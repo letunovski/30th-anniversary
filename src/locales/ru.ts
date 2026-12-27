@@ -1,9 +1,6 @@
 import type { Locale } from '../book.ts'
 import type { pages } from '../pages.ts'
 
-// All wording of the book. Change only what stands between the quotes.
-// `label` names a page in its header, the contents, links to it and screen readers.
-// `\n` in a `heading` starts a new line. More: EDITING.md.
 export const ru: Locale<typeof pages> = {
   document: {
     language: 'ru',
@@ -15,7 +12,6 @@ export const ru: Locale<typeof pages> = {
     enableJS: 'Чтобы листать главы, включите JavaScript.',
   },
 
-  // Used on several pages
   shared: {
     book: 'Юбилейная книга',
     bookmarks: 'Закладки',

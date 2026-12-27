@@ -11,7 +11,6 @@ const { shared } = locale
 
 const { scrollTo } = setUpBook()
 
-/** The page is open, and address, bookmark, position and announcement agree. */
 function expectOpen({ id, label }: { id: string; label: string }, address = `#${id}`) {
   expect(openPage().id).toBe(id)
   expect(location.hash).toBe(address)
@@ -25,14 +24,12 @@ function expectOpen({ id, label }: { id: string; label: string }, address = `#${
   expect(screen.getByRole('status').textContent).toBe(label)
 }
 
-/** The page is at its top and has the focus. */
 function expectFocusAtTop() {
   expect(document.activeElement).toBe(openPage())
   expect(scrollTo.mock.lastCall).toEqual([{ top: 0 }])
   expect(scrollTo.mock.contexts.at(-1)).toBe(openPage())
 }
 
-/** Changes the address like a reader does, and waits until the browser has told the book. */
 async function travel(change: () => void) {
   scrollTo.mockClear()
   await act(async () => {
@@ -61,10 +58,10 @@ describe('address', () => {
     expect(document.activeElement).toBe(openPage())
   })
 
-  test('an unknown address opens the cover and becomes its address', () => {
+  test('an unknown initial address opens the cover without rewriting the hash', () => {
     const entries = history.length
     openBook('#no-such-page')
-    expectOpen(cover)
+    expectOpen(cover, '#no-such-page')
     expect(document.activeElement).toBe(openPage())
     expect(history.length).toBe(entries)
   })
@@ -95,14 +92,17 @@ describe('address', () => {
     expectFocusAtTop()
   })
 
-  test('an unknown address later on leads to the cover, without an entry of its own or a loop', async () => {
+  test('an unknown hash leaves the current page, focus and scroll position alone', async () => {
     openBook(`#${last.id}`)
     const entries = history.length
     const changes = vi.fn()
     window.addEventListener('hashchange', changes)
+    const bookmark = bookmarkOf(last)
+    bookmark.focus()
     await type('no-such-page')
-    expectOpen(cover)
-    expectFocusAtTop()
+    expectOpen(last, '#no-such-page')
+    expect(document.activeElement).toBe(bookmark)
+    expect(scrollTo).not.toHaveBeenCalled()
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(changes).toHaveBeenCalledTimes(1)
     expect(history.length).toBe(entries + 1) // made by the browser for the typed address
@@ -113,6 +113,13 @@ describe('address', () => {
 })
 
 describe('contents, bookmarks and links', () => {
+  test('the cover button is disabled when there are no chapters', () => {
+    openBook('', { pages: [pages[0]] })
+    const button = openPage().querySelector('button.open-book')
+    expect(button).toHaveProperty('disabled', true)
+    expect(button?.hasAttribute('data-go')).toBe(false)
+  })
+
   test('the contents list every chapter in order; each row leads there, "Contents" leads back', () => {
     openBook()
     const rows = [...openPage().querySelectorAll('.contents-index button')]

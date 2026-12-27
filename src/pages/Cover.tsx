@@ -10,7 +10,7 @@ export function Cover({ text, chapters, shared }: LayoutProps<'cover'>) {
           <Heading>{text.heading}</Heading>
           <div className="cover-meta">
             <p>{text.subtitle}</p>
-            <button className="open-book" data-go={chapters[0]?.id} type="button" aria-label={text.openBook}>
+            <button className="open-book" data-go={chapters[0]?.id} type="button" disabled={!chapters.length}>
               <span>{text.openBook}</span>
               <span aria-hidden="true">{shared.forward}</span>
             </button>

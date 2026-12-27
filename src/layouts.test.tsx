@@ -1,4 +1,4 @@
-import { cleanup } from '@testing-library/react'
+import { cleanup, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import type { LayoutName } from './book.ts'
 import { locale, pages } from './fixture.ts'
@@ -8,7 +8,6 @@ setUpBook()
 
 type Outline = [place: string, text: string][]
 
-/** A chapter: the header and the buttons that all chapters share, around the texts of its layout. */
 const chapter = (header: string, label: string, opening: Outline, end: string, reading: Outline, next: string, arrow = '>'): Outline => [
   [`${header} span`, label],
   [`${header} button`, 'To the contents'],
@@ -19,7 +18,6 @@ const chapter = (header: string, label: string, opening: Outline, end: string, r
   ['.chapter-link span', arrow],
 ]
 
-// Where every single text of fixture.ts belongs: the element that shows it, in reading order.
 const EXPECTED: { [Layout in LayoutName]: Outline } = {
   cover: [
     ['.cover-opening .cover-date', 'Start date'],
@@ -196,7 +194,6 @@ test.each(pages)('$layout shows each text in its own element, in reading order',
   expect(outlineOf(openPage())).toEqual(EXPECTED[layout])
 })
 
-// The two parts of a page. book.css arranges the texts by these classes.
 const PARTS: { [Layout in LayoutName]: string[] } = {
   cover: ['spread opening cover-opening', 'spread cover-contents'],
   origin: ['spread opening origin-opening', 'spread origin-reading'],
@@ -249,7 +246,7 @@ test('pages, lists and buttons have their names for screen readers', () => {
   const labels = ['Start', 'Spring', 'Archive', 'People', 'Reports', 'Meadow', 'Summer', 'Plans'].map((name) => `${name} label`)
   expect(names('main')).toEqual(['The whole book'])
   expect(names('.chapter')).toEqual(labels)
-  expect(names('.open-book')).toEqual(['Open the first page'])
+  expect(screen.getByRole('button', { name: 'Open the first page' })).toBe(document.querySelector('.open-book'))
   expect(names('.contents-index')).toEqual(['List of pages'])
   expect(names('.scroll-more')).toEqual(['Go down to the contents', ...Array(7).fill('Read on')])
   expect(names('.bookmarks')).toEqual(['Row of bookmarks'])

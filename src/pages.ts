@@ -1,7 +1,5 @@
 import { definePages } from './book.ts'
 
-// The pages in reading order, the cover first. Contents, bookmarks and links follow this list.
-// The text is in locales/ru.ts. How to add or move a page: EDITING.md.
 export const pages = definePages([
   { id: 'cover', layout: 'cover', content: 'cover', tab: '#d4dfca', tabInk: '#23352b' },
   { id: 'origin', layout: 'origin', content: 'origin', tab: '#e5cc98', tabInk: '#342d25' },
