@@ -37,6 +37,17 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Verify indexing policy of the build
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import { readFileSync } from 'node:fs'
+          import { JSDOM } from 'jsdom'
+          const { document } = new JSDOM(readFileSync('dist/index.html', 'utf8')).window
+          const tags = [...document.head.querySelectorAll('meta[name="robots"]')]
+          const expected = process.env.GITHUB_EVENT_NAME === 'pull_request' ? ['noindex'] : []
+          assert.deepEqual(tags.map(tag => tag.content), expected)
+          JS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
