@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 9fe7accd099d720e2679b1d4bc64860f12d33514
+          ref: bd8b7380c73a3646a1467235f6114443aa2fcf01
           persist-credentials: false
       - name: Review PR 39 with OpenCode Go
         env:
