@@ -57,3 +57,5 @@ jobs:
           except (KeyError, TypeError, IndexError, OSError) as error:
               raise SystemExit(type(error).__name__) from None
           PY
+
+# Retry after OPENCODE_API_KEY configuration.
