@@ -1,23 +1,27 @@
-import { chapters } from '../chapters'
-import { ru } from '../locales/ru'
+import type { Page } from '../chapters'
 
-type Props = { current: number; select: (index: number) => void }
+function tabClass(short: string, isCover: boolean) {
+  if (isCover && !/[\p{L}\p{N}]/u.test(short)) return 'tab-short tab-symbol'
+  return short.split(/\s/).some((word) => word.length > 5) ? 'tab-short tab-long' : 'tab-short'
+}
 
-export function Bookmarks({ current, select }: Props) {
+type Props = { book: Page[]; label: string; current: number; select: (index: number) => void }
+
+export function Bookmarks({ book, label, current, select }: Props) {
   return (
-    <nav className="bookmarks" aria-label={ru.bookmarks}>
-      {chapters.map((b, i) => (
+    <nav className="bookmarks" aria-label={label}>
+      {book.map((page, i) => (
         <button
-          key={b.id}
+          key={page.id}
           className="bookmark"
           type="button"
-          aria-label={b.label}
+          aria-label={page.text.label}
           aria-current={i === current ? 'page' : undefined}
-          style={{ '--tab': b.tab, '--tab-ink': b.tabInk } as React.CSSProperties}
+          style={{ '--tab': page.tab, '--tab-ink': page.tabInk } as React.CSSProperties}
           onClick={() => select(i)}
         >
-          <span className="tab-short">{b.short}</span>
-          <span className="tab-text">{b.text}</span>
+          <span className={tabClass(page.text.bookmark.short, i === 0)}>{page.text.bookmark.short}</span>
+          <span className="tab-text">{page.text.bookmark.long}</span>
         </button>
       ))}
     </nav>

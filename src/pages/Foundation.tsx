@@ -1,52 +1,41 @@
-import { ru } from '../locales/ru'
+import type { LayoutProps } from '../chapters'
+import { Heading } from '../components/Heading'
 import { Placeholder } from '../components/Placeholder'
 
-const copy = ru.foundation
-
-export function Foundation() {
+export function Foundation({ text, contentsButton, continueButton, nextLink }: LayoutProps<'foundation'>) {
   return (
     <>
       <section className="spread opening archive-opening">
         <header className="archive-masthead">
-          <span>{ru.chapters.foundation.label}</span>
-          <button type="button" data-go="cover">{ru.contents}</button>
+          <span>{text.label}</span>
+          {contentsButton}
         </header>
         <div className="archive-title">
-          <h1>{copy.heading}</h1>
-          <p>{copy.introduction}</p>
+          <Heading>{text.heading}</Heading>
+          <p>{text.introduction}</p>
         </div>
         <div className="archive-index">
-          <div>
-            <time>{copy.year1999}</time>
-            <h2>{copy.event}</h2>
-            <p>{copy.description}</p>
-          </div>
-          <div>
-            <time>{copy.year2005}</time>
-            <h2>{copy.event}</h2>
-            <p>{copy.description}</p>
-          </div>
-          <div>
-            <time>{copy.year2007}</time>
-            <h2>{copy.event}</h2>
-            <p>{copy.description}</p>
-          </div>
+          {text.events.map((event, i) => (
+            <div key={i}>
+              <time>{event.date}</time>
+              <Heading as="h2">{event.name}</Heading>
+              <p>{event.description}</p>
+            </div>
+          ))}
         </div>
         <div className="endline">
-          <button className="scroll-more" type="button" aria-label={ru.more}>↓</button>
+          {continueButton}
         </div>
       </section>
       <section className="spread archive-reading">
         <div className="archive-detail">
           <div>
-            <h2>{copy.documentTitle}</h2>
-            <p>{copy.documentDescription}</p>
+            <Heading as="h2">{text.document.heading}</Heading>
+            <p>{text.document.description}</p>
           </div>
-          <Placeholder className="document">{copy.document}</Placeholder>
+          <Placeholder className="document">{text.document.placeholder}</Placeholder>
         </div>
-        <button type="button" className="chapter-link" data-go="family">
-          {ru.chapters.family.label} <span>→</span>
-        </button>
+        {nextLink}
       </section>
     </>
   )

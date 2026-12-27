@@ -1,101 +1,154 @@
-export const ru = {
-  book: 'Юбилейная книга',
-  bookmarks: 'Закладки',
-  contents: 'Содержание',
-  contentsIndex: 'Содержание книги',
-  open: 'Открыть книгу',
-  scrollContents: 'Перейти к содержанию',
-  more: 'Продолжить чтение',
-  chapters: {
-    cover: { short: '⌂', text: 'Обложка', label: 'Обложка' },
-    origin: { short: '1997', text: '[Название главы]', label: '1997' },
-    foundation: { short: '1999', text: '1999–2007', label: '1999–2007' },
-    family: { short: '2014', text: '2014–2015', label: '2014–2015' },
-    voices: { short: '2019', text: '2019–2020', label: '2019–2020' },
-    campus: { short: '2024', text: '[Название главы]', label: '2024' },
-    today: { short: 'Сейчас', text: 'Сегодня', label: 'Сегодня' },
-    future: { short: '2027', text: '[Название главы]', label: '2027' },
+import type { Locale } from '../book.ts'
+import type { pages } from '../pages.ts'
+
+export const ru: Locale<typeof pages> = {
+  document: {
+    language: 'ru',
+    title: '30 лет школе «Карьера» — юбилейная книга 1997–2027',
+    description: 'История школы «Карьера» с 1997 года в интерактивной книге к 30-летию. Листайте главы о школьной жизни, событиях разных лет и планах на будущее.',
+    school: 'Карьера',
+    fallbackHeading: '30 лет школе «Карьера»',
+    summary: 'Юбилейная книга рассказывает об истории школы с 1997 по 2027 год.',
+    enableJS: 'Чтобы листать главы, включите JavaScript.',
   },
-  cover: {
-    titleStart: '[КАРЬЕРОЧКА ',
-    titleEnd: ' РОДНЕНЬКАЯ]',
-    dates: '1997 — 2027',
-    edition: '[Заголовок юбилейного издания]',
-    intro: '[Вступительный текст]',
+
+  shared: {
+    book: 'Юбилейная книга',
+    bookmarks: 'Закладки',
+    contents: 'Содержание',
+    continueReading: 'Продолжить чтение',
+    down: '↓',
+    forward: '→',
+    back: '←',
   },
-  origin: {
-    heading: '[Заголовок главы]',
-    intro: '[Вступительный текст]',
-    body: '[Основной текст]',
-    media: '[Медиа]',
-    caption: '[Подпись]',
-    subtitle: '[Подзаголовок]',
-    authorDate: '[Автор / дата]',
-    document: '[Документ]',
+
+  pages: {
+    cover: {
+      label: 'Обложка',
+      bookmark: { short: '⌂', long: 'Обложка' },
+      date: '1997 — 2027',
+      heading: '[КАРЬЕРОЧКА \n РОДНЕНЬКАЯ]',
+      subtitle: '[Заголовок юбилейного издания]',
+      openBook: 'Открыть книгу',
+      jumpToContents: 'Перейти к содержанию',
+      contents: {
+        heading: 'Содержание',
+        introduction: '[Вступительный текст]',
+        label: 'Содержание книги',
+      },
+    },
+
+    origin: {
+      label: '1997',
+      bookmark: { short: '1997', long: '[Название главы]' },
+      heading: '[Заголовок главы]',
+      introduction: '[Вступительный текст]',
+      body: ['[Основной текст]'],
+      media: { placeholder: '[Медиа]', caption: '[Подпись]' },
+      sections: [
+        {
+          heading: '[Подзаголовок]',
+          byline: '[Автор / дата]',
+          body: ['[Основной текст]'],
+          media: { placeholder: '[Документ]', caption: '[Подпись]' },
+        },
+      ],
+    },
+
+    foundation: {
+      label: '1999–2007',
+      bookmark: { short: '1999', long: '1999–2007' },
+      heading: '[Заголовок главы]',
+      introduction: '[Вводный текст]',
+      events: [
+        { date: '1999', name: '[Событие]', description: '[Описание]' },
+        { date: '2005', name: '[Событие]', description: '[Описание]' },
+        { date: '2007', name: '[Событие]', description: '[Описание]' },
+      ],
+      document: {
+        heading: '[Заголовок документа]',
+        description: '[Описание документа]',
+        placeholder: '[Документ]',
+      },
+    },
+
+    family: {
+      label: '2014–2015',
+      bookmark: { short: '2014', long: '2014–2015' },
+      heading: '[Заголовок\nглавы]',
+      introduction: '[Вводный текст]',
+      placeholder: '[Медиа]',
+      aside: { heading: '[Подзаголовок]', text: '[Текст]' },
+      reading: {
+        heading: '[Заголовок раздела]',
+        cards: [
+          { placeholder: '[Медиа]', name: '[Название]', text: '[Текст]' },
+          { placeholder: '[Медиа]', name: '[Название]', text: '[Текст]' },
+        ],
+      },
+    },
+
+    voices: {
+      label: '2019–2020',
+      bookmark: { short: '2019', long: '2019–2020' },
+      heading: '[Заголовок главы]',
+      media: { placeholder: '[Медиа]', caption: '[Подпись]' },
+      subheading: '[Подзаголовок]',
+      introduction: '[Вступительный текст]',
+      note: { text: '[Основной текст]', attribution: '[Автор]' },
+      reading: {
+        heading: '[Заголовок раздела]',
+        articles: [
+          { date: '2019', name: '[Название материала]', abstract: '[Аннотация]' },
+          { date: '2020', name: '[Название материала]', abstract: '[Аннотация]' },
+        ],
+      },
+    },
+
+    campus: {
+      label: '2024',
+      bookmark: { short: '2024', long: '[Название главы]' },
+      heading: '[Заголовок главы]',
+      introduction: '[Текст]',
+      media: { placeholder: '[Медиа]', caption: '[Подпись]' },
+      reading: {
+        heading: '[Заголовок раздела]',
+        body: ['[Основной текст]', '[Дополнительный текст]'],
+        media: { placeholder: '[Медиа]', caption: '[Подпись]' },
+      },
+    },
+
+    today: {
+      label: 'Сегодня',
+      bookmark: { short: 'Сейчас', long: 'Сегодня' },
+      heading: '[Заголовок главы]',
+      introduction: '[Вступительный текст]',
+      metrics: [
+        { name: '[Показатель]', value: '[Значение]' },
+        { name: '[Показатель]', value: '[Значение]' },
+      ],
+      media: { placeholder: '[Медиа]', caption: '[Подпись]' },
+      reading: {
+        heading: '[Заголовок раздела]',
+        people: [
+          { name: '[Имя]', story: '[История]' },
+          { name: '[Имя]', story: '[История]' },
+          { name: '[Имя]', story: '[История]' },
+        ],
+      },
+    },
+
+    future: {
+      label: '2027',
+      bookmark: { short: '2027', long: '[Название главы]' },
+      heading: '[Заголовок главы]',
+      introduction: '[Вступительный текст]',
+      quote: { text: '[Цитата]', attribution: '[Автор]' },
+      reading: {
+        heading: '[Заголовок раздела]',
+        body: ['[Основной текст]'],
+        caption: '[Подпись]',
+      },
+    },
   },
-  foundation: {
-    heading: '[Заголовок главы]',
-    introduction: '[Вводный текст]',
-    year1999: '1999',
-    event: '[Событие]',
-    description: '[Описание]',
-    year2005: '2005',
-    year2007: '2007',
-    documentTitle: '[Заголовок документа]',
-    documentDescription: '[Описание документа]',
-    document: '[Документ]',
-  },
-  family: {
-    titleStart: '[Заголовок',
-    titleEnd: 'главы]',
-    introduction: '[Вводный текст]',
-    media: '[Медиа]',
-    subtitle: '[Подзаголовок]',
-    text: '[Текст]',
-    section: '[Заголовок раздела]',
-    name: '[Название]',
-  },
-  voices: {
-    heading: '[Заголовок главы]',
-    media: '[Медиа]',
-    caption: '[Подпись]',
-    subtitle: '[Подзаголовок]',
-    intro: '[Вступительный текст]',
-    body: '[Основной текст]',
-    author: '[Автор]',
-    section: '[Заголовок раздела]',
-    year2019: '2019',
-    material: '[Название материала]',
-    summary: '[Аннотация]',
-    year2020: '2020',
-  },
-  campus: {
-    heading: '[Заголовок главы]',
-    text: '[Текст]',
-    media: '[Медиа]',
-    caption: '[Подпись]',
-    section: '[Заголовок раздела]',
-    body: '[Основной текст]',
-    extra: '[Дополнительный текст]',
-  },
-  today: {
-    heading: '[Заголовок главы]',
-    intro: '[Вступительный текст]',
-    metric: '[Показатель]',
-    value: '[Значение]',
-    media: '[Медиа]',
-    caption: '[Подпись]',
-    section: '[Заголовок раздела]',
-    person: '[Имя]',
-    story: '[История]',
-  },
-  future: {
-    heading: '[Заголовок главы]',
-    intro: '[Вступительный текст]',
-    quote: '[Цитата]',
-    author: '[Автор]',
-    section: '[Заголовок раздела]',
-    body: '[Основной текст]',
-    caption: '[Подпись]',
-  },
-} as const
+}
