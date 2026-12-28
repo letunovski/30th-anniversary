@@ -1,0 +1,38 @@
+{
+  "id": "family",
+  "order": 30,
+  "tab": "#edb4a0",
+  "tabInk": "#553327",
+  "label": "2014–2015",
+  "bookmark": {
+    "short": "2014",
+    "long": "2014–2015"
+  },
+  "heading": "[Заголовок\nглавы]",
+  "introduction": "[Вводный текст]",
+  "layout": [
+    {
+      "type": "family",
+      "placeholder": "[Медиа]",
+      "aside": {
+        "heading": "[Подзаголовок]",
+        "text": "[Текст]"
+      },
+      "reading": {
+        "heading": "[Заголовок раздела]",
+        "cards": [
+          {
+            "placeholder": "[Медиа]",
+            "name": "[Название]",
+            "text": "[Текст]"
+          },
+          {
+            "placeholder": "[Медиа]",
+            "name": "[Название]",
+            "text": "[Текст]"
+          }
+        ]
+      }
+    }
+  ]
+}

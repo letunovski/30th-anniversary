@@ -1,9 +1,8 @@
 import { screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
+import { pages, ru } from 'virtual:book'
 import type { LayoutName, LayoutText } from './book.ts'
 import { checkLocale } from './book.ts'
-import { ru } from './locales/ru.ts'
-import { pages } from './pages.ts'
 import { collapse, openBook, openPage, outlineOf, setUpBook, textOf } from './testing.ts'
 
 setUpBook()

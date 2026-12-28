@@ -4,8 +4,12 @@ interface PageText {
   heading: string
 }
 
-interface Media {
+export interface Picture {
+  image?: string
   placeholder: string
+}
+
+export interface Media extends Picture {
   caption: string
 }
 
@@ -36,16 +40,15 @@ interface OriginText extends PageText {
 interface FoundationText extends PageText {
   introduction: string
   events: { date: string; name: string; description: string }[]
-  document: { heading: string; description: string; placeholder: string }
+  document: Picture & { heading: string; description: string }
 }
 
-interface FamilyText extends PageText {
+interface FamilyText extends PageText, Picture {
   introduction: string
-  placeholder: string
   aside: { heading: string; text: string }
   reading: {
     heading: string
-    cards: { placeholder: string; name: string; text: string }[]
+    cards: (Picture & { name: string; text: string })[]
   }
 }
 
