@@ -1,0 +1,40 @@
+{
+  "id": "foundation",
+  "order": 20,
+  "tab": "#c3d6e8",
+  "tabInk": "#243f60",
+  "label": "1999–2007",
+  "bookmark": {
+    "short": "1999",
+    "long": "1999–2007"
+  },
+  "heading": "[Заголовок главы]",
+  "introduction": "[Вводный текст]",
+  "layout": [
+    {
+      "type": "foundation",
+      "events": [
+        {
+          "date": "1999",
+          "name": "[Событие]",
+          "description": "[Описание]"
+        },
+        {
+          "date": "2005",
+          "name": "[Событие]",
+          "description": "[Описание]"
+        },
+        {
+          "date": "2007",
+          "name": "[Событие]",
+          "description": "[Описание]"
+        }
+      ],
+      "document": {
+        "heading": "[Заголовок документа]",
+        "description": "[Описание документа]",
+        "placeholder": "[Документ]"
+      }
+    }
+  ]
+}

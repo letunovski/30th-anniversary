@@ -30,7 +30,7 @@ export function Foundation({ text, contentsButton, continueButton, nextLink }: L
             <Heading as="h2">{text.document.heading}</Heading>
             <p>{text.document.description}</p>
           </div>
-          <Placeholder className="document">{text.document.placeholder}</Placeholder>
+          <Placeholder className="document" picture={text.document} />
         </div>
         {nextLink}
       </section>

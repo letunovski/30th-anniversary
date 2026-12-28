@@ -7,8 +7,15 @@
     <title>Редактор глав — Карьера</title>
   </head>
   <body>
+    <script>window.CMS_MANUAL_INIT = true</script>
     <script src="https://unpkg.com/decap-cms@3.20.0/dist/decap-cms.js"
       integrity="sha384-HwuwUUFG7xQ+KVx/w3JXTR0f8lFB70dK+z1dLpZcbwrE2d8r6b18AxDgX4iuUl12"
       crossorigin="anonymous"></script>
+    <script type="module">
+      const config = await fetch('./config.json').then(response => response.json())
+      config.backend.base_url = location.origin
+      config.backend.auth_endpoint = new URL('auth.html', location.href).pathname
+      window.CMS.init({ config: { ...config, load_config_file: false } })
+    </script>
   </body>
 </html>

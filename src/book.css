@@ -799,6 +799,7 @@ h3{font-size:clamp(20px,2.1vw,31px);line-height:1.25}
 p{font-size:clamp(17px,1.65vw,24px);line-height:1.5;overflow-wrap:break-word}
 .lead{font-size:clamp(20px,2.1vw,30px)}
 .body-placeholder{font-size:18px}
+.chapter img{display:block;width:100%;height:auto;object-fit:contain}
 .placeholder::before{content:"";grid-area:1/1;height:calc(var(--frame) - 48px)}
 .placeholder{--frame:180px;background:var(--slot);color:var(--slot-ink,var(--ink));display:grid;grid-template-columns:0 minmax(0,1fr);place-items:center;max-width:100%;padding:24px;text-align:center;font-family:var(--body-font,Plex),Arial,sans-serif;font-size:14px;letter-spacing:0;font-weight:400}
 .media figcaption{font-size:13px;padding:12px 0 0;border-bottom:1px solid var(--line);padding-bottom:13px}

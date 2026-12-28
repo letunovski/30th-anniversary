@@ -1,0 +1,38 @@
+{
+  "id": "origin",
+  "order": 10,
+  "tab": "#e5cc98",
+  "tabInk": "#342d25",
+  "label": "1997",
+  "bookmark": {
+    "short": "1997",
+    "long": "[Название главы]"
+  },
+  "heading": "[Заголовок главы]",
+  "introduction": "[Вступительный текст]",
+  "layout": [
+    {
+      "type": "origin",
+      "body": [
+        "[Основной текст]"
+      ],
+      "media": {
+        "placeholder": "[Медиа]",
+        "caption": "[Подпись]"
+      },
+      "sections": [
+        {
+          "heading": "[Подзаголовок]",
+          "byline": "[Автор / дата]",
+          "body": [
+            "[Основной текст]"
+          ],
+          "media": {
+            "placeholder": "[Документ]",
+            "caption": "[Подпись]"
+          }
+        }
+      ]
+    }
+  ]
+}

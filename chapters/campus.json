@@ -1,0 +1,33 @@
+{
+  "id": "campus",
+  "order": 50,
+  "tab": "#c6d6cb",
+  "tabInk": "#263d33",
+  "label": "2024",
+  "bookmark": {
+    "short": "2024",
+    "long": "[Название главы]"
+  },
+  "heading": "[Заголовок главы]",
+  "introduction": "[Текст]",
+  "layout": [
+    {
+      "type": "campus",
+      "media": {
+        "placeholder": "[Медиа]",
+        "caption": "[Подпись]"
+      },
+      "reading": {
+        "heading": "[Заголовок раздела]",
+        "body": [
+          "[Основной текст]",
+          "[Дополнительный текст]"
+        ],
+        "media": {
+          "placeholder": "[Медиа]",
+          "caption": "[Подпись]"
+        }
+      }
+    }
+  ]
+}

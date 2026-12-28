@@ -1,0 +1,42 @@
+{
+  "id": "voices",
+  "order": 40,
+  "tab": "#ded1e4",
+  "tabInk": "#44374b",
+  "label": "2019–2020",
+  "bookmark": {
+    "short": "2019",
+    "long": "2019–2020"
+  },
+  "heading": "[Заголовок главы]",
+  "introduction": "[Вступительный текст]",
+  "layout": [
+    {
+      "type": "voices",
+      "media": {
+        "placeholder": "[Медиа]",
+        "caption": "[Подпись]"
+      },
+      "subheading": "[Подзаголовок]",
+      "note": {
+        "text": "[Основной текст]",
+        "attribution": "[Автор]"
+      },
+      "reading": {
+        "heading": "[Заголовок раздела]",
+        "articles": [
+          {
+            "date": "2019",
+            "name": "[Название материала]",
+            "abstract": "[Аннотация]"
+          },
+          {
+            "date": "2020",
+            "name": "[Название материала]",
+            "abstract": "[Аннотация]"
+          }
+        ]
+      }
+    }
+  ]
+}
