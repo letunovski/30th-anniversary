@@ -792,7 +792,7 @@ h1,h2,h3{font-weight:400}
 .spread{padding:clamp(26px,4.1vh,56px) var(--right) clamp(36px,5vh,68px) var(--gutter);min-height:75vh;min-height:75dvh}
 .opening{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:clamp(24px,4.5vh,54px)}
 .folio{display:flex;justify-content:space-between;align-items:center;gap:20px;font-size:15px;line-height:1.5;border-bottom:1px solid var(--line);padding-bottom:13px;font-variant-numeric:tabular-nums}
-.folio button,.archive-masthead button{flex:none;max-width:50%;text-underline-offset:4px;text-decoration:underline;text-decoration-thickness:1px}
+.folio button,.archive-masthead button{flex:none;max-width:50%;padding-block:14px;margin-block:-14px;text-underline-offset:4px;text-decoration:underline;text-decoration-thickness:1px}
 h1{font-family:var(--display-font),Georgia,serif;font-size:clamp(44px,6vw,108px);line-height:1.04;letter-spacing:-.043em;font-weight:var(--display-weight,400);overflow-wrap:break-word}
 h2{font-family:var(--display-font),Georgia,serif;font-size:clamp(29px,3vw,48px);line-height:1.16;letter-spacing:-.025em;font-weight:var(--display-weight,400);overflow-wrap:break-word}
 h3{font-size:clamp(20px,2.1vw,31px);line-height:1.25}
@@ -932,6 +932,7 @@ p{font-size:clamp(17px,1.65vw,24px);line-height:1.5;overflow-wrap:break-word}
 @media(min-width:851px){.family-heading h1{max-width:min(68vw,1080px)}.campus-title h1{max-width:65vw}.family-aside,.journal-copy{max-width:45vw}}
 @media(max-width:850px){
  :root{--gutter:clamp(23px,4vw,40px);--right:75px;--tab-visible:52px}
+ h1,h2{hyphens:auto;hyphenate-limit-chars:12}
  .opening{gap:28px}
  .cover-content{margin-block:65px}
  .cover-meta{grid-template-columns:minmax(0,1fr);gap:18px}
