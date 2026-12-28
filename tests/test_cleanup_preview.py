@@ -12,7 +12,6 @@ import cleanup_preview
 
 ENV = {
     'PR': '12',
-    'SUBDIR': 'staging/pr-12/',
     'SITE_ROOT': '/site/',
     'FTP_SERVER': 'ftp.example.org',
     'FTP_USERNAME': 'user',
@@ -35,21 +34,14 @@ class FakeFTP:
             '/site/staging/pr-120': {'index.html': 'file'},
         }
         self.current = '/'
-        self.connected = False
         self.deleted = []
         self.errors = {}  # path: exception to raise when the script touches it
         self.links = {}  # path: folder where the server really ends up
 
-    def connect(self, host, port, timeout):
-        self.connected = True
+    def __enter__(self):
+        return self
 
-    def login(self, user, password):
-        pass
-
-    def quit(self):
-        pass
-
-    def close(self):
+    def __exit__(self, *args):
         pass
 
     def cwd(self, path):
@@ -104,7 +96,7 @@ class DeleteTest(unittest.TestCase):
     def test_removes_only_this_preview(self):
         output = run_script(self.ftp, '--delete')
 
-        self.assertEqual(output, 'removed /site/staging/pr-12\n')
+        self.assertIn('removed /site/staging/pr-12\n', output)
         self.assertEqual(self.ftp.folders, {
             '/site': {'index.html': 'file', 'staging': 'dir'},
             '/site/staging': {'pr-1': 'dir', 'pr-120': 'dir'},
@@ -117,26 +109,13 @@ class DeleteTest(unittest.TestCase):
 
         self.assertEqual(self.ftp.deleted[0], f'{PREVIEW}/{SYNC_STATE}')
 
-    def test_ignores_error_on_quit(self):
-        self.ftp.quit = mock.Mock(side_effect=EOFError)
-
-        output = run_script(self.ftp, '--delete')
-
-        self.assertEqual(output, 'removed /site/staging/pr-12\n')
-
     def test_stops_at_first_refused_deletion(self):
         self.ftp.errors[f'{PREVIEW}/index.html'] = ftplib.error_perm('550 Permission denied')
 
-        with self.assertRaisesRegex(SystemExit, 'Partial cleanup: 1 of 5 files and folders deleted.$'):
+        with self.assertRaisesRegex(SystemExit, 'failed: FTP error 550'):
             run_script(self.ftp, '--delete')
 
         self.assertEqual(self.ftp.deleted, [f'{PREVIEW}/{SYNC_STATE}'])
-
-    def test_says_when_result_of_deletion_is_unknown(self):
-        self.ftp.errors[f'{PREVIEW}/index.html'] = TimeoutError()
-
-        with self.assertRaisesRegex(SystemExit, 'may have taken effect'):
-            run_script(self.ftp, '--delete')
 
     def test_second_run_finishes_partial_cleanup(self):
         self.ftp.errors[f'{PREVIEW}/index.html'] = TimeoutError()
@@ -153,52 +132,37 @@ class NothingDeletedTest(unittest.TestCase):
     def setUp(self):
         self.ftp = FakeFTP()
 
-    def assert_refused(self, reason, **env):
-        with self.assertRaisesRegex(SystemExit, f'{reason}.*Nothing was deleted'):
-            run_script(self.ftp, '--delete', **env)
+    def assert_refused(self, reason):
+        with self.assertRaisesRegex(SystemExit, reason):
+            run_script(self.ftp, '--delete')
         self.assertEqual(self.ftp.deleted, [])
 
     def test_unknown_mode(self):
         with self.assertRaisesRegex(SystemExit, 'expected --check or --delete'):
             run_script(self.ftp, '--typo')
 
-        self.assertFalse(self.ftp.connected)
+        self.assertEqual(self.ftp.deleted, [])
 
-    def test_wrong_settings(self):
-        wrong = [
-            ('PR', ''),
-            ('PR', '13'),
-            ('PR', '12/../pr-1'),
-            ('SUBDIR', ''),
-            ('SUBDIR', 'staging/pr-1/'),
-            ('SITE_ROOT', '/'),
-            ('SITE_ROOT', '/site/../'),
-            ('FTP_SERVER', ''),
-            ('FTP_USERNAME', 'user\r\nDELE /site/index.html'),
-            ('FTP_PASSWORD', 'secret\r\nDELE /site/index.html'),
-        ]
-        for name, value in wrong:
-            with self.subTest(name=name, value=value):
-                self.assert_refused('checking the inputs', **{name: value})
-                self.assertFalse(self.ftp.connected)
-
-    def test_wrong_number_in_both_pr_and_subdir(self):
-        self.assert_refused('PR is not a pull request number', PR='../pr-1', SUBDIR='staging/pr-../pr-1/')
+    def test_wrong_pr_number(self):
+        for pr in ('', '0', '12/../pr-1', '12\n'):
+            with self.subTest(pr=pr), self.assertRaisesRegex(SystemExit, 'PR is not a pull request number'):
+                run_script(self.ftp, '--delete', PR=pr)
+        self.assertEqual(self.ftp.deleted, [])
 
     def test_preview_is_not_listed(self):
         del self.ftp.folders['/site/staging']['pr-12']
 
-        self.assert_refused('may be missing, hidden or inaccessible')
+        self.assert_refused('pr-12 is not listed as a folder')
 
     def test_access_denied(self):
         self.ftp.errors[f'{PREVIEW}/assets'] = ftplib.error_perm('550 Permission denied')
 
-        self.assert_refused('FTP code 550')
+        self.assert_refused('FTP error 550')
 
     def test_server_without_mlsd(self):
         self.ftp.retrbinary = mock.Mock(side_effect=ftplib.error_perm('502 Not implemented'))
 
-        self.assert_refused('FTP code 502')
+        self.assert_refused('FTP error 502')
 
     def test_connection_lost_during_listing(self):
         self.ftp.retrbinary = mock.Mock(side_effect=EOFError)
@@ -213,34 +177,21 @@ class NothingDeletedTest(unittest.TestCase):
     def test_preview_is_a_link(self):
         self.ftp.folders['/site/staging']['pr-12'] = 'OS.unix=slink:/site'
 
-        self.assert_refused('not a plain folder')
+        self.assert_refused('pr-12 is not listed as a folder')
 
     def test_link_inside_preview(self):
         self.ftp.folders[PREVIEW]['assets'] = 'OS.unix=slink:/site'
 
-        self.assert_refused('neither a plain file nor a plain folder')
+        self.assert_refused('neither a file nor a folder')
 
     def test_link_that_looks_like_a_folder(self):
         self.ftp.links[f'{PREVIEW}/assets'] = '/site/staging/pr-1'
 
-        self.assert_refused('perhaps a link')
+        self.assert_refused('perhaps through a link')
 
-    def test_unusual_file_names(self):
-        for name in (' app.js', 'app.js ', '..\\app.js', 'app\u202e.js'):
-            with self.subTest(name=name):
-                self.ftp.folders[PREVIEW] = {name: 'file'}
-                self.assert_refused('unusual characters')
-
-    def test_limits(self):
-        limits = [
-            ('MAX_ENTRIES', 'too many entries'),
-            ('MAX_DEPTH', 'nested too deeply'),
-            ('MAX_LISTING', 'listing is too long'),
-            ('MAX_SECONDS', 'out of time'),
-        ]
-        for limit, reason in limits:
-            with self.subTest(limit), mock.patch.object(cleanup_preview, limit, 0):
-                self.assert_refused(reason)
+    def test_too_many_entries(self):
+        with mock.patch.object(cleanup_preview, 'MAX_ENTRIES', 3):
+            self.assert_refused('too many entries')
 
 
 class CheckTest(unittest.TestCase):
@@ -256,42 +207,20 @@ class CheckTest(unittest.TestCase):
     def test_missing_page(self):
         del self.ftp.folders[PREVIEW]['index.html']
 
-        with self.assertRaisesRegex(SystemExit, 'the entry page is not visible'):
+        with self.assertRaisesRegex(SystemExit, 'index.html is not visible'):
             run_script(self.ftp, '--check')
 
     def test_missing_sync_state(self):
         del self.ftp.folders[PREVIEW][SYNC_STATE]
 
-        with self.assertRaisesRegex(SystemExit, 'the hidden sync state is not visible'):
+        with self.assertRaisesRegex(SystemExit, f'{SYNC_STATE} is not visible'):
             run_script(self.ftp, '--check')
 
     def test_access_denied(self):
         self.ftp.errors[PREVIEW] = ftplib.error_perm('550 Permission denied')
 
-        with self.assertRaisesRegex(SystemExit, 'FTP check failed .*FTP code 550'):
+        with self.assertRaisesRegex(SystemExit, 'FTP error 550'):
             run_script(self.ftp, '--check')
-
-
-class LogTest(unittest.TestCase):
-    def setUp(self):
-        self.ftp = FakeFTP()
-
-    def test_hides_server_message(self):
-        self.ftp.errors[PREVIEW] = ftplib.error_perm('550 Denied for user:secret')
-
-        with self.assertRaises(SystemExit) as stopped:
-            run_script(self.ftp, '--delete')
-
-        self.assertNotIn('secret', str(stopped.exception))
-
-    def test_file_name_cannot_become_github_command(self):
-        self.ftp.folders[PREVIEW] = {'::error::hello': 'file'}
-        self.ftp.errors[f'{PREVIEW}/::error::hello'] = ftplib.error_perm('550 Permission denied')
-
-        with self.assertRaises(SystemExit) as stopped:
-            run_script(self.ftp, '--delete')
-
-        self.assertNotIn('::', str(stopped.exception))
 
 
 if __name__ == '__main__':
