@@ -14,7 +14,7 @@ export function Family({ text, contentsButton, continueButton, nextLink }: Layou
           <p>{text.introduction}</p>
         </div>
         <div className="family-composition">
-          <Placeholder className="family-media">{text.placeholder}</Placeholder>
+          <Placeholder className="family-media" picture={text} />
           <div className="family-aside">
             <Heading as="h2">{text.aside.heading}</Heading>
             <p>{text.aside.text}</p>
@@ -27,7 +27,7 @@ export function Family({ text, contentsButton, continueButton, nextLink }: Layou
         <div className="family-columns">
           {text.reading.cards.map((card, i) => (
             <div key={i}>
-              <Placeholder className="portrait">{card.placeholder}</Placeholder>
+              <Placeholder className="portrait" picture={card} />
               <Heading as="h3">{card.name}</Heading>
               <p>{card.text}</p>
             </div>

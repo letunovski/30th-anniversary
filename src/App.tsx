@@ -4,8 +4,7 @@ import type { LayoutProps, Page } from './chapters'
 import { Bookmarks } from './components/Bookmarks'
 import { LAYOUTS } from './layouts'
 import { useBookNavigation } from './useBookNavigation'
-import { ru } from './locales/ru.ts'
-import { pages as defaultPages } from './pages.ts'
+import { pages as defaultPages, ru } from 'virtual:book'
 
 interface AppProps {
   pages?: BookConfig

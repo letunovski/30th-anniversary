@@ -1,8 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
+import { pages, ru } from 'virtual:book'
 import type { LayoutText } from './book.ts'
-import { pages } from './pages.ts'
-import { ru } from './locales/ru.ts'
 import App from './App.tsx'
 
 test('renders the cover and all sections', () => {

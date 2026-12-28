@@ -1,15 +1,14 @@
 /// <reference types="node" />
 import { exec } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { stripVTControlCharacters } from 'node:util'
 import { describe, expect, test, vi } from 'vitest'
+import { pages, ru } from 'virtual:book'
 import type { Locale } from './book.ts'
 import { checkAddress, fillDocument } from './book.ts'
 import * as fixture from './fixture.ts'
-import { ru } from './locales/ru.ts'
-import { pages } from './pages.ts'
 
 const root = process.cwd()
 
@@ -25,14 +24,16 @@ interface Book {
   pages: Row[]
   locale: typeof fixture.locale
 }
+
 async function buildCopy(edit: (folder: string) => unknown, SUBDIR?: string) {
   const folder = await mkdtemp(join(root, '.build-test-'))
   try {
-    const parts = ['index.html', 'package.json', 'public', 'src', 'vite.config.ts']
+    const parts = ['index.html', 'package.json', 'public', 'src', 'cms', 'vite.config.ts']
     for (const part of [...parts, 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json']) {
       const forTests = /\.test\.tsx?$|^(fixture|testing)\.ts$/
       await cp(join(root, part), join(folder, part), { recursive: true, filter: (path) => !forTests.test(basename(path)) })
     }
+    await mkdir(join(folder, 'chapters'))
     await edit(folder)
     const env = { ...process.env, SUBDIR, NODE_ENV: undefined, VITEST: undefined, npm_config_update_notifier: 'false' }
     const [code, output] = await new Promise<[number, string]>((resolve) =>
@@ -125,7 +126,8 @@ describe('the built app', { concurrent: true, timeout: 120_000 }, () => {
     { name: 'production', SUBDIR: undefined, robotsTags: [] },
     { name: 'a preview', SUBDIR: 'staging/pr-42/', robotsTags: ['noindex'] },
   ])('$name has the metadata of the locale, the right robots tag and relative files, and it starts', async ({ SUBDIR, robotsTags }) => {
-    const { code, output, html, script } = await buildCopy(() => {}, SUBDIR)
+    const { code, output, html, script } = await buildCopy(folder =>
+      cp(join(root, 'chapters'), join(folder, 'chapters'), { recursive: true }), SUBDIR)
     expect(code, output).toBe(0)
     expectDocument(html, ru.document, fillDocument('%OG_LOCALE%', ru.document))
     expect(html).not.toMatch(/%[A-Z_]+%/)
@@ -157,6 +159,59 @@ describe('the built app', { concurrent: true, timeout: 120_000 }, () => {
     const { code, output, html } = await buildBook(({ locale }) => Object.assign(locale.document, copy))
     expect(code, output).toBe(0)
     expectDocument(html, copy, 'en_GB')
+  })
+})
+
+const story = {
+  id: 'camp', order: 10, tab: '#abcdef', tabInk: '#222',
+  label: 'Лето', heading: 'Летняя школа', introduction: 'Лето на природе',
+  bookmark: { short: 'Лето', long: 'Летняя школа' },
+  layout: [{ type: 'origin', body: ['Начало'], sections: [{ heading: 'День второй', body: ['Финал'] }] }],
+}
+
+describe('CMS chapters in the production bundle', { timeout: 120_000 }, () => {
+  test('new and renamed chapters share one order, links and uploaded images work in preview', async () => {
+    const { code, output, html, script } = await buildCopy(async folder => {
+      const dir = join(folder, 'chapters')
+      await mkdir(join(folder, 'public/uploads'), { recursive: true })
+      await writeFile(join(folder, 'public/uploads/school.png'), Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64',
+      ))
+      const media = { image: '/uploads/school.png', placeholder: 'Школа', caption: 'Первое сентября' }
+      const photo = {
+        ...story, id: 'school', order: 20, heading: 'Новый корпус',
+        layout: [{ type: 'campus', media, reading: { heading: 'Внутри', body: ['Холл'], media } }],
+      }
+      await writeFile(join(dir, 'old-name.json'), JSON.stringify(photo))
+      await writeFile(join(dir, 'trip.json'), JSON.stringify(story))
+    }, 'staging/pr-43/')
+    expect(code, output).toBe(0)
+    const page = start(html, script)
+    await vi.waitFor(() => expect(page.querySelectorAll('.chapter')).toHaveLength(3))
+    expect([...page.querySelectorAll('.chapter')].map(node => node.id)).toEqual(['cover', 'camp', 'school'])
+    expect(page.querySelector('#camp .chapter-link')?.getAttribute('data-go')).toBe('school')
+    expect(page.querySelector('#school.campus h1')?.textContent).toBe('Новый корпус')
+    expect(page.querySelector('#school img[alt="Школа"]')?.getAttribute('src')).toBe('./uploads/school.png')
+    expect(page.querySelector('#camp .origin-reading')?.textContent).toContain('Финал')
+  })
+
+  test.each([
+    ['duplicate order', { order: 20 }, /same order 20/],
+    ['missing image', { layout: [{ ...story.layout[0], media: {
+      image: '/uploads/missing.jpg', placeholder: 'Школа', caption: 'Здание',
+    } }] }, /invalid\.json.*image/s],
+    ['empty layout', { layout: [] }, /invalid\.json.*layout/s],
+    ['incomplete event', { layout: [{ type: 'foundation', events: [{}] }] }, /invalid\.json.*events/s],
+    ['duplicate address', { id: 'cover' }, /already taken/],
+  ])('rejects %s before publishing', async (_, edit, message) => {
+    const { code, output, html } = await buildCopy(async folder => {
+      const dir = join(folder, 'chapters')
+      await writeFile(join(dir, 'other.json'), JSON.stringify({ ...story, id: 'other', order: 20 }))
+      await writeFile(join(dir, 'invalid.json'), JSON.stringify({ ...story, ...edit }))
+    })
+    expect(code).not.toBe(0)
+    expect(output).toMatch(message)
+    expect(html).toBe('')
   })
 })
 

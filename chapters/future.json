@@ -1,0 +1,29 @@
+{
+  "id": "future",
+  "order": 70,
+  "tab": "#d8b27d",
+  "tabInk": "#513422",
+  "label": "2027",
+  "bookmark": {
+    "short": "2027",
+    "long": "[Название главы]"
+  },
+  "heading": "[Заголовок главы]",
+  "introduction": "[Вступительный текст]",
+  "layout": [
+    {
+      "type": "future",
+      "quote": {
+        "text": "[Цитата]",
+        "attribution": "[Автор]"
+      },
+      "reading": {
+        "heading": "[Заголовок раздела]",
+        "body": [
+          "[Основной текст]"
+        ],
+        "caption": "[Подпись]"
+      }
+    }
+  ]
+}

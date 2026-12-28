@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Вход через GitHub</title>
+    <style>
+      body { max-width: 26rem; margin: 12vh auto; padding: 1.5rem; font: 1rem/1.5 system-ui; color: #25344a }
+      code { font-size: 2rem; letter-spacing: .1em; user-select: all }
+    </style>
+  </head>
+  <body>
+    <h1>Вход через GitHub</h1>
+    <p id="status" role="status">Получаем код…</p>
+    <code></code>
+    <p><a href="https://github.com/login/device" target="_blank" rel="noopener noreferrer" hidden>Подтвердить вход на GitHub</a></p>
+    <script>
+      const origin = location.origin
+      const statusText = document.querySelector('#status')
+      const handshake = 'authorizing:github'
+      function start(event) {
+        if (event.origin !== origin || event.source !== window.opener || event.data !== handshake) return
+        window.removeEventListener('message', start)
+        const stream = new EventSource('/admin/github')
+        stream.onmessage = ({ data }) => {
+          const { code, token, error } = JSON.parse(data)
+          if (code) {
+            statusText.textContent = 'Введите этот код на GitHub. Оставьте окно открытым до завершения входа.'
+            document.querySelector('code').textContent = code
+            document.querySelector('a').hidden = false
+            return
+          }
+          stream.close()
+          const result = token ? 'success:' + JSON.stringify({ token }) : 'error:' + JSON.stringify({ message: error })
+          window.opener.postMessage('authorization:github:' + result, origin)
+        }
+        stream.onerror = () => {
+          stream.close()
+          statusText.textContent = 'Сервер входа недоступен. Для локальной проверки запустите npm run dev и откройте /admin/ на локальном сервере.'
+        }
+      }
+      window.addEventListener('message', start)
+      window.opener?.postMessage(handshake, origin)
+    </script>
+  </body>
+</html>
