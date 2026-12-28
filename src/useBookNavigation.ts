@@ -132,7 +132,12 @@ export function useBookNavigation(pages: BookConfig) {
     const button = target.closest('button[data-go]') as HTMLButtonElement | null
     if (!button) return
     const i = pageIndex(pages, button.dataset.go ?? '')
-    if (i !== -1) select(i, { focusPage: true })
+    if (i === -1) return
+    select(i, { focusPage: true })
+    if ('contents' in button.dataset) {
+      const contents = chapterRefs.current[i]?.querySelector<HTMLElement>('.cover-contents')
+      chapterRefs.current[i]?.scrollTo({ top: contents?.offsetTop })
+    }
   }
 
   const onTouchStart = (e: React.TouchEvent) => {
