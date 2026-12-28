@@ -54,7 +54,7 @@ export default function App({ pages = defaultPages, locale = ru }: AppProps) {
             >
               <Layout
                 text={page.text}
-                contentsButton={<button type="button" data-go={cover.id}>{shared.contents}</button>}
+                contentsButton={<button type="button" data-go={cover.id} data-contents>{shared.contents}</button>}
                 continueButton={
                   <button className="scroll-more" type="button" aria-label={shared.continueReading}>
                     {shared.down}

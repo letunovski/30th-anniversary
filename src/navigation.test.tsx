@@ -120,8 +120,9 @@ describe('contents, bookmarks and links', () => {
     expect(button?.hasAttribute('data-go')).toBe(false)
   })
 
-  test('the contents list every chapter in order; each row leads there, "Contents" leads back', () => {
+  test('the contents list every chapter in order; each row leads there, "Contents" leads back to the list', () => {
     openBook()
+    Object.defineProperty(openPage().querySelector('.cover-contents'), 'offsetTop', { value: 640 })
     const rows = [...openPage().querySelectorAll('.contents-index button')]
     expect(rows.map((row) => row.firstChild!.textContent)).toEqual(chapters.map(({ label }) => label))
     chapters.forEach((chapter, i) => {
@@ -130,7 +131,8 @@ describe('contents, bookmarks and links', () => {
       expectFocusAtTop()
       fireEvent.click(within(openPage()).getByRole('button', { name: shared.contents }))
       expectOpen(cover)
-      expectFocusAtTop()
+      expect(document.activeElement).toBe(openPage())
+      expect(scrollTo.mock.lastCall).toEqual([{ top: 640 }])
     })
   })
 
